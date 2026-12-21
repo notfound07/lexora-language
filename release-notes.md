@@ -17,7 +17,7 @@ Say run double with 21
 
 The output is `42`. Save the program as `double.lex`. With the CLI installed, run `lexora debug double.lex --break=4`, then type `step` to enter the function.
 
-## What changed since v0.1.0
+## What we have in v1.0.0
 
 - **Language** — Use multi-word names, interpolation, dictionaries, pattern matching, closures, callbacks, named arguments and module imports.
 - **Developer tools** — Explore ideas in the REPL, pause at breakpoints and format source. Studio and the VS Code extension provide completion and live diagnostics.
