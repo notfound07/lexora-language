@@ -1,36 +1,85 @@
 name: Build Lexora preview
 on:
+  # Limit automatic runs to CI changes on this development branch.
+  push:
+    branches: [development/v0.2]
+    paths:
+      - .github/workflows/preview.yml
+      - .github/scripts/**
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: preview-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  windows:
-    runs-on: windows-latest
-    strategy:
-      matrix:
-        arch: [x64, arm64]
+  windows-build:
+    name: Windows · build installers
+    runs-on: windows-2025
+    timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24.24.0
       - run: npm ci
-      - run: npm run typecheck
       - run: npm run desktop:windows
-      - name: Build private runtime, launcher and installer
+      - name: Build private runtimes, launchers and installers
         shell: pwsh
         run: |
-          if (!(Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
-          ./desktop/windows/native.ps1 -Arch ${{ matrix.arch }}
-      - uses: actions/upload-artifact@v4
+          if (!(Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup -y --no-progress
+            if ($LASTEXITCODE) {throw 'Could not install Inno Setup'}
+          }
+          ./desktop/windows/native.ps1 -Arch x64
+          ./desktop/windows/native.ps1 -Arch arm64
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: lexora-windows-${{ matrix.arch }}
+          retention-days: 7
+          name: lexora-windows
           path: |
             releases/v0.9.0-preview/*.exe
-            releases/v0.9.0-preview/*-${{ matrix.arch }}.zip
+            releases/v0.9.0-preview/*.zip
           if-no-files-found: error
-  linux:
+  windows:
+    name: Windows · ${{ matrix.cpu }} · test and install
+    needs: windows-build
+    timeout-minutes: 20
     strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: windows-2025, cpu: x64 }
+          - { runner: windows-11-arm, cpu: arm64 }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          architecture: ${{ matrix.cpu }}
+          node-version: 24.24.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: lexora-windows
+          path: kit
+      - name: Install, check PATH, exercise the CLI and uninstall
+        shell: pwsh
+        env:
+          LEXORA_RUNNER: ${{ runner.environment }}
+        run: ./.github/scripts/windows-install.ps1 -Arch ${{ matrix.cpu }}
+      - run: npm ci --prefer-offline --fetch-retries=4 --fetch-retry-mintimeout=5000 --fetch-retry-maxtimeout=30000
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run desktop:test
+  linux:
+    name: Linux · ${{ matrix.cpu }} · test and install
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
       matrix:
         include:
           - runner: ubuntu-24.04
@@ -43,34 +92,49 @@ jobs:
             hash: 1d72b6c0f94bed300f455af7a57c373b1b899cf6768c51176b336a200db5de31
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          architecture: ${{ matrix.cpu }}
           node-version: 24.24.0
       - run: npm ci && npm run typecheck && npm test
-      - name: Package and smoke test the native CLI
+      - name: Download and verify Linux runtime
         run: |
           set -euo pipefail
           name=node-v24.24.0-linux-${{ matrix.cpu }}
           curl -fsS "https://nodejs.org/download/release/v24.24.0/$name.tar.xz" -o "$RUNNER_TEMP/node.tar.xz"
           echo "${{ matrix.hash }}  $RUNNER_TEMP/node.tar.xz" | sha256sum -c -
           tar -xJf "$RUNNER_TEMP/node.tar.xz" -C "$RUNNER_TEMP" "$name/bin/node" "$name/LICENSE"
-          export "LEXORA_LINUX_$(echo '${{ matrix.cpu }}' | tr '[:lower:]' '[:upper:]')=$RUNNER_TEMP/$name"
-          npm run desktop:linux
+          echo "LEXORA_LINUX_$(echo '${{ matrix.cpu }}' | tr '[:lower:]' '[:upper:]')=$RUNNER_TEMP/$name" >> "$GITHUB_ENV"
+      - run: npm run desktop:linux
+      - name: Install and verify Debian package
+        run: |
+          set -euo pipefail
           sudo dpkg -i releases/v0.9.0-preview/*_${{ matrix.arch }}.deb
-          /usr/bin/lexora version
-          /usr/bin/lexora run examples/callbacks.lex
+          trap 'sudo dpkg -r lexora' EXIT
+          test -x /usr/bin/lexora-studio
+          node .github/scripts/verify-install.mjs /usr/bin/lexora ${{ matrix.cpu }} \
+            /usr/lib/lexora/node /usr/lib/lexora/Lexora.html
           sudo dpkg -r lexora
-      - uses: actions/upload-artifact@v4
+          trap - EXIT
+          test ! -e /usr/bin/lexora && test ! -e /usr/bin/lexora-studio
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
+          retention-days: 7
           name: lexora-linux-${{ matrix.cpu }}
           path: releases/v0.9.0-preview/*_${{ matrix.arch }}.deb
           if-no-files-found: error
   mac:
-    runs-on: macos-latest
+    name: macOS · Apple Silicon · test and build universal package
+    runs-on: macos-15
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24.24.0
       - run: npm ci && npm run typecheck && npm test
@@ -90,11 +154,39 @@ jobs:
           export LEXORA_NODE_LICENSE="$PWD/node-v24.24.0-darwin-arm64/LICENSE"
           cd "$GITHUB_WORKSPACE"
           npm run desktop:mac
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
+          retention-days: 7
           name: lexora-mac-universal
           path: |
             releases/v0.9.0-preview/*.pkg
             releases/v0.9.0-preview/*.dmg
           if-no-files-found: error
-
+      - name: Verify installed Apple Silicon package
+        env:
+          LEXORA_RUNNER: ${{ runner.environment }}
+        run: bash .github/scripts/mac-install.sh releases/v0.9.0-preview/Lexora-Studio-macOS-universal.pkg arm64
+  intel:
+    name: macOS · Intel · test and install universal package
+    needs: mac
+    timeout-minutes: 20
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24.24.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: lexora-mac-universal
+          path: kit
+      - name: Verify installed Intel package
+        env:
+          LEXORA_RUNNER: ${{ runner.environment }}
+        run: bash .github/scripts/mac-install.sh kit/Lexora-Studio-macOS-universal.pkg x64
+      - run: npm ci --prefer-offline --fetch-retries=4 --fetch-retry-mintimeout=5000 --fetch-retry-maxtimeout=30000
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run desktop:test

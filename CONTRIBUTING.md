@@ -25,7 +25,11 @@ For language changes, add positive and negative cases. Keep combinations of word
 | Windows | Use `npm run desktop:windows` for the setup ZIP. On Windows with the .NET Framework compiler, PowerShell and Inno Setup 6, run `./desktop/windows/native.ps1 -Arch x64` and repeat for `arm64`. This downloads the runtime, verifies it and creates portable and installer builds. |
 | Linux | Run `npm run desktop:linux` with Python 3. Supply `LEXORA_LINUX_X64` or `LEXORA_LINUX_ARM64` pointing to an extracted matching Node distribution with bin/node and LICENSE for an offline package. The default builds retrieve the CLI runtime on first use as needed. |
 
-The [manual workflow](.github/workflows/preview.yml) builds on platform runners and retains artifacts. It does not publish a release. Before distributing, inspect license notices, verify hashes, run the native checklist, complete code signing and repeat verification on the final signed artifacts. Consult [security guidance](SECURITY.md) before handling reports.
+The [preview workflow](.github/workflows/preview.yml) runs on pushes to `development/v0.2` that change the workflow or files under `.github/scripts/`. It also supports manual dispatch. Changes to the language or packaging code alone do not trigger this build.
+
+The workflow targets x64 and ARM64 on Windows, Ubuntu and macOS. On each target, the installed CLI must report the package version, check and run a program from a path containing spaces, execute callbacks and query an in-memory SQLite database. The checks also verify the bundled runtime architecture and editor file. Use disposable GitHub-hosted runners for installation and removal. Check all six targets before accepting the build. The macOS artifact uploads before installation checks finish, so its presence alone cannot establish success.
+
+The workflow retains artifacts for seven days. It does not publish a release. Before distributing, inspect license notices, verify hashes, run the native checklist, complete code signing and repeat verification on the final signed artifacts. Consult [security guidance](SECURITY.md) before handling reports.
 
 ## Native checklist
 

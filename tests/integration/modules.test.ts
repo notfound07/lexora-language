@@ -298,17 +298,13 @@ describe('Lexora V0.2 Stage 7: Modules & Imports', () => {
       expect((err as LexoraIOError).code).toBe('LEX-IO-003');
     }
 
-    // Absolute path rejected
-    try {
-      checkSource(
-        createSourceFromText(
-          `Import abs from "${path.join(outerDir, 'secret.lex')}"`,
-          path.join(projectDir, 'main.lex')
-        )
+    // Escape native separators in Lexora source so the module loader sees the full path.
+    for (const absolute of [path.join(outerDir, 'secret.lex'), String.raw`C:\Users\Lexora\secret.lex`]) {
+      const source = createSourceFromText(
+        `Import abs from ${JSON.stringify(absolute)}`,
+        path.join(projectDir, 'main.lex')
       );
-      expect.fail('Expected absolute path rejection');
-    } catch (err) {
-      expect((err as LexoraIOError).code).toBe('LEX-IO-005');
+      expect(() => checkSource(source)).toThrowError(expect.objectContaining({ code: 'LEX-IO-005' }));
     }
 
     // Traversal with ../ outside root (even nested or nonexistent)

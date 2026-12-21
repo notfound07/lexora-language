@@ -17,6 +17,14 @@ RUNTIMES={
 def archive(files):
     data=io.BytesIO()
     with tarfile.open(fileobj=data,mode='w',format=tarfile.GNU_FORMAT) as tar:
+        # dpkg needs explicit parents before it can stage each .dpkg-new file.
+        directories = {parent for name in files for parent in Path(name).parents if parent != Path('.')}
+        for directory in sorted(directories):
+            entry = tarfile.TarInfo('./' + directory.as_posix())
+            entry.type = tarfile.DIRTYPE
+            entry.mode = 0o755
+            entry.uname = entry.gname = 'root'
+            tar.addfile(entry)
         for name,(content,mode) in sorted(files.items()):
             entry=tarfile.TarInfo('./'+name)
             entry.size=len(content)
@@ -65,6 +73,16 @@ Description: Lexora interpreter and offline Studio editor (development preview)
     OUT.mkdir(exist_ok=True,parents=True)
     path.write_bytes(pkg)
     with tarfile.open(mode='r:gz',fileobj=io.BytesIO(payload)) as check:
+        # Check archive order without relying on an extractor to create missing parents.
+        seen = {Path('.')}
+        for member in check:
+            member_path = Path(member.name)
+            if member_path.parent not in seen:
+                raise ValueError(f'Missing parent before {member.name}')
+            if member.isdir():
+                if member.mode != 0o755 or member_path in seen:
+                    raise ValueError(f'Invalid directory entry: {member.name}')
+                seen.add(member_path)
         for name,(content,mode) in files.items():
             part=check.getmember('./'+name)
             assert part.mode==mode and check.extractfile(part).read()==content
