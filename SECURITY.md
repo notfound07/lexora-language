@@ -1,6 +1,5 @@
 # Lexora preview security review
 
-
 ## 0.9.3 local review · 22 December 2026
 
 Permission policies now reject malformed boolean, list, map and rate fields. Tests cover rejected inputs and the portable update signature, checksum, fallback and version checks. The optional portable channel depends on a trusted initial installation and private key custody. The web registry is read-only and must be reviewed before publishing. Browser checks and the extension use the isolated editor engine without host grants.

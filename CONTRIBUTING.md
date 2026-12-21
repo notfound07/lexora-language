@@ -1,6 +1,5 @@
 # Contribute to Lexora
 
-
 Use a current patched Node.js 24 release at least 24.18 for the full suite. Install locked development tools with `npm ci`. Use a separate branch for changes. Keep the TypeScript interpreter and its source spans shared between the CLI and desktop editor.
 
 ## Review preview feedback

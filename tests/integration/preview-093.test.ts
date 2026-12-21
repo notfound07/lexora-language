@@ -1,5 +1,4 @@
 import {it,expect,describe} from 'vitest';
-
 import {spawnSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {runText,createHost,LexoraError,LEXORA_VERSION} from '../../src/index.js';

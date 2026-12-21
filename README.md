@@ -1,6 +1,5 @@
 # Lexora
 
-
 **Programming should speak your language.**
 
 Lexora is a general-purpose programming language based on controlled natural English, implemented in TypeScript with a custom deterministic lexer, phrase-registry normalizer, recursive-descent parser, static semantic analyzer, and tree-walking AST interpreter.

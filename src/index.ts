@@ -1,5 +1,4 @@
 export { LEXORA_FILE_EXTENSION, LEXORA_TAGLINE, LEXORA_VERSION } from './core/types.js';
-
 export type { SourceLocation, SourceSpan } from './core/types.js';
 export {
   LexoraError,
