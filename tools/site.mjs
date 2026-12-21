@@ -6,7 +6,7 @@ import {LEXORA_VERSION as version, packages,runText} from '../dist/index.js';
 import {assets} from './assets.mjs';
 
 const read=file=>readFileSync(file,'utf8');
-const root=resolve('releases/v'+version+'-preview/site');
+const root=resolve('releases/v'+version+'/site');
 const registry=root+'/registry';
 mkdirSync(root,{recursive:true});
 rmSync(registry,{recursive:true,force:true});
@@ -16,7 +16,7 @@ for(const [title,,,code,expected] of lessons)assert.equal(runText(code).output.j
 const data={
   workerSource:read('desktop/build/engine.js')+'\nself.onmessage=e=>self.postMessage(LexoraEngine.execute(e.data));',
   lessons, packages:JSON.parse(read(registry+'/index.json')),assets:assets(version),
-  release:'https://github.com/notfound07/lexora-language/releases/download/v'+version+'-preview/'
+  release:'https://github.com/notfound07/lexora-language/releases/download/v'+version+'/'
 };
 const init=Object.entries(data).map(([k,v])=>'const '+k+'='+JSON.stringify(v).replaceAll('<','\\u003c')+';').join('\n');
 const html=read('site/index.html').replaceAll('@VERSION@',version)

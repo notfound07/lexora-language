@@ -6,7 +6,7 @@ import {once} from 'node:events';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import {LEXORA_VERSION as version,packages,runText} from '../dist/index.js';
-const root=resolve('releases/v'+version+'-preview/site');
+const root=resolve('releases/v'+version+'/site');
 const stage=mkdtempSync(join(tmpdir(),'lexora-site-'));
 try{
   packages(['init','demo'],stage);
@@ -50,7 +50,7 @@ const hosted=vm.createContext({location:{protocol:'https:',href:'https://example
 for(const script of scripts)vm.runInContext(script,hosted);
 assert.equal(controls.assets.children.length,10);
 assert.equal(controls.assets.children.filter(a=>a.href.endsWith('.exe')).length,2);
-assert.equal(controls.assets.children.filter(a=>a.href.includes('/download/v'+version+'-preview/')).length,9);
+assert.equal(controls.assets.children.filter(a=>a.href.includes('/download/v'+version+'/')).length,9);
 assert.match(controls.catalog.children[0].children[0].textContent,/example.org\/lexora\/registry/);
 assert.equal(controls.catalog.children.length,1);
 console.log('Registry install, editor worker, five embedded lessons and download list passed.');

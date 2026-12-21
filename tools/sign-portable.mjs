@@ -8,7 +8,7 @@ const {version}=JSON.parse(readFileSync('package.json'));
 const key=createPrivateKey(process.env.LEXORA_UPDATE_KEY);
 delete process.env.LEXORA_UPDATE_KEY;
 const pub=createPublicKey(key).export({type:'spki',format:'pem'});
-const out=resolve('releases/v'+version+'-preview');
+const out=resolve('releases/v'+version);
 const feed=out+'/site/updates';
 const root=mkdtempSync(tmpdir()+'/portable-');
 try{

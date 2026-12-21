@@ -3,12 +3,12 @@
 #define Version GetEnv("LEXORA_VERSION")
 [Setup]
 AppId=LexoraStudioPreview-{#Arch}
-AppName=Lexora Studio Preview
+AppName=Lexora Studio
 AppVersion={#Version}
 DefaultDirName={localappdata}\Programs\Lexora Studio {#Arch}
 PrivilegesRequired=lowest
 ChangesEnvironment=yes
-OutputDir={#Stage}\..\..\..\releases\v{#Version}-preview
+OutputDir={#Stage}\..\..\..\releases\v{#Version}
 OutputBaseFilename=Lexora-Setup-{#Version}-{#Arch}
 SetupIconFile={#Stage}\Studio.ico
 UninstallDisplayIcon={app}\Studio.ico

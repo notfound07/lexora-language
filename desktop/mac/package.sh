@@ -9,7 +9,7 @@ trap 'rm -rf "$stage"' EXIT
 root="$stage/payload"
 app="$root/Applications/Lexora Studio.app"
 contents="$app/Contents"
-output="$PWD/releases/v${version}-preview/Lexora-Studio-macOS-universal.pkg"
+output="$PWD/releases/v${version}/Lexora-Studio-macOS-universal.pkg"
 mkdir -p "$contents"/{Helpers,MacOS,Resources} "$root/private/etc/paths.d"
 sed "s/>VERSION</>$version</g" desktop/mac/Info.plist > "$contents/Info.plist"
 plutil -lint "$contents/Info.plist"

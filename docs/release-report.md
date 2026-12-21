@@ -4,7 +4,7 @@ Local tests on 22 December 2026 passed 336 of 344 Vitest cases. Eight loopback t
 
 The local Mac package ran all 25 examples in both ARM64 and x86_64 modes on one Apple Silicon machine. The DMG checksum verified. The local Windows ZIP and both Debian payloads were built on macOS. The npm tarball installed offline. The VSIX passed archive and worker checks. These local tests do not cover the native Windows EXEs, Intel hardware or interactive VS Code installation.
 
-See [release requirements](preview-093.md). Fresh hosted Windows, Linux and Mac runs, the live dependency audit, GUI checks and publication remain pending.
+See [release requirements](release.md). Fresh hosted Windows, Linux and Mac runs, the live dependency audit, GUI checks and publication remain pending.
 
 # Historical 0.9.0 development preview
 

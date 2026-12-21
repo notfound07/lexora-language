@@ -9,7 +9,7 @@ import tarfile
 ROOT=Path(__file__).resolve().parents[2]
 BUILD=ROOT/'desktop'/'build'
 VERSION=json.loads((ROOT/'package.json').read_text())['version']
-OUT=ROOT/'releases'/f'v{VERSION}-preview'
+OUT=ROOT/'releases'/f'v{VERSION}'
 RUNTIMES={
     'amd64':('x64','e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17'),
     'arm64':('arm64','1d72b6c0f94bed300f455af7a57c373b1b899cf6768c51176b336a200db5de31'),
@@ -42,7 +42,7 @@ def build(arch,cpu,digest):
     wrapper=(ROOT/'desktop/linux/lexora.sh').read_text().replace('@CPU@',cpu).replace('@HASH@',digest)
     files={'usr/bin/lexora':(wrapper.encode(),0o755),
            'usr/bin/lexora-studio':(b'#!/bin/sh\nexec xdg-open /usr/lib/lexora/Lexora.html\n',0o755),
-           'usr/share/applications/lexora-studio.desktop':(b'[Desktop Entry]\nVersion=1.0\nType=Application\nName=Lexora Studio Preview\nExec=lexora-studio\nIcon=lexora-studio\nTerminal=false\nCategories=Development;IDE;\n',0o644),
+           'usr/share/applications/lexora-studio.desktop':(b'[Desktop Entry]\nVersion=1.0\nType=Application\nName=Lexora Studio\nExec=lexora-studio\nIcon=lexora-studio\nTerminal=false\nCategories=Development;IDE;\n',0o644),
            'usr/share/icons/hicolor/scalable/apps/lexora-studio.svg':(b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#4356ed"/><path d="M8 7h5v13h12l-4 5H8z" fill="white"/><path d="M16 16l6-9h5l-6 9z" fill="#a7facf"/></svg>',0o644)}
     for file in ('Lexora.html','lexora.cjs','http-worker.cjs'):
         files['usr/lib/lexora/'+file]=((BUILD/'host'/file).read_bytes(),0o644)
@@ -57,14 +57,14 @@ def build(arch,cpu,digest):
         files['usr/share/doc/lexora/NODE-LICENSE']=((runtime/'LICENSE').read_bytes(),0o644)
         deps='ca-certificates, libc6, libstdc++6'
     control=f"""Package: lexora
-Version: {VERSION}-1~preview1
+Version: {VERSION}-1
 Section: devel
 Priority: optional
 Architecture: {arch}
 Maintainer: Lexora developers <local@lexora.invalid>
 Depends: {deps}
 Recommends: xdg-utils
-Description: Lexora interpreter and offline Studio editor (development preview)
+Description: Lexora interpreter and offline Studio editor
  Run .lex programs and open Lexora Studio from the applications menu.
 """
     payload=archive(files)

@@ -1,7 +1,7 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
 if not defined LOCALAPPDATA exit /b 1
-set "LEX_HOME=%LOCALAPPDATA%\Programs\Lexora Studio Preview"
+set "LEX_HOME=%LOCALAPPDATA%\Programs\Lexora Studio"
 if not exist "%LEX_HOME%\.lexora-studio" exit /b 1
 set "LEX_SRC=%~dp0"
 set "LEX_CPU=%PROCESSOR_ARCHITECTURE%"

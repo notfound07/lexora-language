@@ -1,5 +1,9 @@
 # Lexora releases
 
+## Lexora v1.0.0 – First Major Stable Release
+
+See the [release notes](release-notes.md) for features, platform downloads and installation limits. Earlier development milestones remain below for reference.
+
 ## 0.9.3 preview · unpublished
 
 - Build a local learning site, five runnable lessons, a read-only registry and an installer download page.

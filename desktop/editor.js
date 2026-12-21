@@ -28,7 +28,7 @@ function icon(type) {
 }
 document.querySelectorAll('[data-icon]').forEach(el=>el.prepend(icon(el.dataset.icon)));
 $('run').querySelector('kbd').textContent = mac ? '⌘↵' : 'Ctrl+↵';
-$('version').textContent = 'Lexora ' + bundle.version + '  ·  Preview';
+$('version').textContent = 'Lexora ' + bundle.version + '  ·  Stable';
 const entries = new Map(), tabs=new Set();
 const connected = window.location?.hostname==='127.0.0.1' && /^#[0-9a-f]{64}$/.test(window.location.hash);
 const projectKey=connected?window.location.hash.slice(1):'';

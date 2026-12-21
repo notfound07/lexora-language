@@ -16,11 +16,11 @@
 
 - 0.9.1 covers stability, compatibility fixtures, list iteration and stricter permission settings.
 - 0.9.2 adds the REPL, CLI debugger, shared formatting and completion, and editor diagnostics.
-- 0.9.3 adds the [site and distribution workflow](preview-093.md). Hosted verification and deployment are pending.
+- 0.9.3 adds the [site and distribution workflow](release.md). Hosted verification and deployment are pending.
 
 ## Before a stable release
 
-1. Repeat the six-target preview workflow on the release candidate and test the resulting packages offline.
+1. Repeat the six-target release workflow on the release candidate and test the resulting packages offline.
 2. Run clean installation, GUI, terminal, offline use, upgrade, recovery and removal checks on each supported OS and processor, including an actual Intel Mac.
 3. Review runtime patch levels, run a live dependency audit, complete third-party notices and review host and package trust boundaries. Resolve release-blocking findings.
 4. Complete signing, Mac notarization and independent verification of package hashes. Retest the signed artifacts.

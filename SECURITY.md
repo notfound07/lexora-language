@@ -4,7 +4,7 @@
 
 Permission policies now reject malformed boolean, list, map and rate fields. Tests cover rejected inputs and the portable update signature, checksum, fallback and version checks. The optional portable channel depends on a trusted initial installation and private key custody. The web registry is read-only and must be reviewed before publishing. Browser checks and the extension use the isolated editor engine without host grants.
 
-The live npm audit failed during DNS resolution. The release workflow runs an online audit and fails at high severity or above. A fresh advisory review, OS signing and manual platform validation remain outstanding. See [update channels](docs/preview-093.md).
+The live npm audit failed during DNS resolution. The release workflow runs an online audit and fails at high severity or above. A fresh advisory review, OS signing and manual platform validation remain outstanding. See [update channels](docs/release.md).
 
 ## Historical 0.9.0 security review
 

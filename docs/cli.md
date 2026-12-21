@@ -13,7 +13,7 @@ Run `lexora help` for usage or `lexora version` to identify the active CLI. In a
 | `lexora debug <file.lex> --break=3,7` | Pause before executable statements on selected lines |
 | `lexora format <file.lex>` | Print an indented copy to standard output |
 
-See the [interactive guide](preview-093.md) for session commands, debugger controls and limitations.
+See the [interactive guide](release.md) for session commands, debugger controls and limitations.
 
 ## Inspect a run
 

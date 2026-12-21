@@ -9,10 +9,10 @@ import { runText, LEXORA_VERSION } from '../../dist/index.js';
 const src = fileURLToPath(new URL('.', import.meta.url));
 const out = path.resolve(src,'../build');
 const work = mkdtempSync(path.join(out,'windows-'));
-const stage = path.join(work,'Lexora Studio Preview');
+const stage = path.join(work,'Lexora Studio');
 const name = 'Lexora-Studio-Windows.zip';
 const archive = path.join(work,name);
-const release = path.resolve(src,'../../releases/v'+LEXORA_VERSION+'-preview');
+const release = path.resolve(src,'../../releases/v'+LEXORA_VERSION);
 mkdirSync(stage);
 
 try {
@@ -39,13 +39,13 @@ try {
   console.log('Windows CLI bundle verified on '+process.platform+' across '+programs.length+' examples.');
   if(process.platform==='win32'){
     execFileSync('powershell.exe',['-NoProfile','-Command',
-      "$ErrorActionPreference='Stop'; Compress-Archive -LiteralPath 'Lexora Studio Preview' -DestinationPath '" + name + "'"],{cwd:work});
+      "$ErrorActionPreference='Stop'; Compress-Archive -LiteralPath 'Lexora Studio' -DestinationPath '" + name + "'"],{cwd:work});
   }else{
     execFileSync('zip',['-q','-X','-r',archive,path.basename(stage)],{cwd:work});
     execFileSync('unzip',['-tq',archive]);
   }
   renameSync(archive,path.join(release,name));
-  console.log('Windows preview kit built at '+path.join(release,name));
+  console.log('Windows setup kit built at '+path.join(release,name));
 } finally {
   rmSync(work,{recursive:true,force:true});
 }

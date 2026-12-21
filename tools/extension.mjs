@@ -8,7 +8,7 @@ const pkg=JSON.parse(readFileSync('vscode/package.json'));
 const {version}=JSON.parse(readFileSync('package.json'));
 assert.equal(pkg.version,version);
 const stage=resolve('desktop/build/vsix');
-const out=resolve('releases/v'+version+'-preview/Lexora-'+version+'.vsix');
+const out=resolve('releases/v'+version+'/Lexora-'+version+'.vsix');
 mkdirSync(resolve(out,'..'),{recursive:true});
 mkdirSync(stage+'/extension',{recursive:true});
 for(const file of ['package.json','language.json','grammar.json']){

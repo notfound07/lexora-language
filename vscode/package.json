@@ -1,7 +1,7 @@
 {
   "name": "lexora-language",
   "displayName": "Lexora",
-  "version": "0.9.3",
+  "version": "1.0.0",
   "publisher": "notfound07",
   "description": "Lexora highlighting, completions, formatting and live diagnostics.",
   "license": "MIT",

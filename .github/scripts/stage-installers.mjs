@@ -4,7 +4,7 @@ import {copyFileSync, mkdirSync, readFileSync, statSync} from 'node:fs';
 import {join} from 'node:path';
 
 const version = JSON.parse(readFileSync('package.json', 'utf8')).version;
-const source = join('releases', 'v' + version + '-preview');
+const source = join('releases', 'v' + version);
 const targets = new Map([
   ['windows', ['Lexora-Studio-Windows.zip', ...['x64', 'arm64'].flatMap(cpu => [
     'Lexora-Setup-' + version + '-' + cpu + '.exe',

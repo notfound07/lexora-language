@@ -34,7 +34,7 @@ const html = read('editor.html')
   .replace('/*APP*/', () => shared.outputFiles[0].text+'\n'+read('editor.js')+'\n'+read('workbench.js'));
 writeFileSync(path.join(out, 'Lexora.html'), html);
 icons(out);
-const preview = path.join(base, '../releases/v'+version+'-preview');
+const preview = path.join(base, '../releases/v'+version);
 mkdirSync(path.join(base,'../dist/cli'),{recursive:true});
 writeFileSync(path.join(base,'../dist/cli/Lexora.html'),html);
 mkdirSync(preview, { recursive: true });
