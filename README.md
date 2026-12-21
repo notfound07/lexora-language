@@ -1,215 +1,125 @@
+<div align="center">
+
 # Lexora
 
 **Programming should speak your language.**
 
-Lexora is a general-purpose programming language based on controlled natural English, implemented in TypeScript with a custom deterministic lexer, phrase-registry normalizer, recursive-descent parser, static semantic analyzer, and tree-walking AST interpreter.
+[Download v1.0.0](https://github.com/notfound07/lexora-language/releases/tag/v1.0.0) · [Installation](docs/desktop-preview.md) · [Tutorials](docs/guides.md) · [Examples](examples/) · [Release notes](release-notes.md)
 
-> **First Major Stable Release** [v1.0.0](CHANGELOG.md)\
-> **File Extension:** `.lex`  
-> **CLI:** `lexora`  
-> **Runtime:** Offline custom interpreter on Node.js (zero runtime dependencies, no `eval`, no JS codegen)
+</div>
 
----
+Lexora is a programming language that lets you write instructions in structured English. You can name a variable `passing score`, use it in a condition and run the program offline. A TypeScript interpreter checks each instruction against a defined grammar. It needs no AI service or external npm runtime dependencies.
 
-## Try Lexora
+## Write your first program
 
-Start with `lexora repl`, run `lexora debug examples/english-functions.lex --break=4` or print an indented copy with `lexora format examples/ranges.lex`. Build the interactive lessons locally with `npm run site`. Open `releases/v1.0.0/site/index.html`.
+Save this as **`scores.lex`** or paste it into Lexora Studio and select **Run**.
 
-See [developer tools and release instructions](docs/release.md) and [published downloads](https://github.com/notfound07/lexora-language/releases).
-
-## Lexora Studio desktop
-
-Use the [desktop installation guide](docs/desktop-preview.md) to try the offline editor, the Mac package, Windows setup ZIP or Linux Debian packages. The editor can run and check `.lex` files without a separate Node.js installation. For host operations, start `lexora studio ./my-project` from a terminal. Read the [verification report](docs/release-report.md) before installing.
-
-## Share feedback
-
-Try opening a sample in Studio, editing it, saving a copy and reopening it. Did the result match what you expected? [Share feedback or report a bug](https://github.com/notfound07/lexora-language/issues/new/choose). Include your version, operating system and the steps you tried. Remove secrets and private project data. Follow the [security policy](SECURITY.md) for private reports.
-
-## Run Lexora v1.0.0
-
-With Node.js 24.18 or later and npm, extract the source ZIP and open the project directory. Build before running an example.
-
-```bash
-npm ci
-npm run build
-node dist/cli/bin.js version
-node dist/cli/bin.js run examples/plain-english.lex
+```lex
+passing score is 60
+scores is [82, 45, 91]
+For each score in scores
+    If score is at least passing score
+        Say "${score} passed"
+    Otherwise
+        Say "${score} needs practice"
+    End
+End
 ```
 
-To install the packaged CLI in a project, run these commands from the directory containing the tarball.
+With the command-line tools installed, run `lexora run scores.lex`. You should see
+
+```text
+82 passed
+45 needs practice
+91 passed
+```
+
+Try changing `passing score` to `85`. Only the last score will pass.
+
+## Choose a download
+
+The [v1.0.0 release page](https://github.com/notfound07/lexora-language/releases/tag/v1.0.0) lists the published assets. For a quick start, download **Lexora.html** and open it in a desktop browser. The editor and interpreter work offline.
+
+| Platform | Download | What to choose |
+| --- | --- | --- |
+| Windows x64 | [Installer](https://github.com/notfound07/lexora-language/releases/download/v1.0.0/Lexora-Setup-1.0.0-x64.exe) · [Portable ZIP](https://github.com/notfound07/lexora-language/releases/download/v1.0.0/Lexora-Portable-1.0.0-x64.zip) | Intel or AMD processor |
+| Windows ARM64 | [Installer](https://github.com/notfound07/lexora-language/releases/download/v1.0.0/Lexora-Setup-1.0.0-arm64.exe) · [Portable ZIP](https://github.com/notfound07/lexora-language/releases/download/v1.0.0/Lexora-Portable-1.0.0-arm64.zip) | Windows on Arm |
+| macOS | [Disk image](https://github.com/notfound07/lexora-language/releases/download/v1.0.0/Lexora-Studio-macOS-universal.dmg) · [Installer](https://github.com/notfound07/lexora-language/releases/download/v1.0.0/Lexora-Studio-macOS-universal.pkg) | Universal build for Apple Silicon and Intel |
+| Debian or Ubuntu | [AMD64](https://github.com/notfound07/lexora-language/releases/download/v1.0.0/lexora_1.0.0_amd64.deb) · [ARM64](https://github.com/notfound07/lexora-language/releases/download/v1.0.0/lexora_1.0.0_arm64.deb) | Choose the DEB for your processor |
+| Browser | [Lexora.html](https://github.com/notfound07/lexora-language/releases/download/v1.0.0/Lexora.html) | Standalone Studio editor |
+| VS Code | [Lexora-1.0.0.vsix](https://github.com/notfound07/lexora-language/releases/download/v1.0.0/Lexora-1.0.0.vsix) | Choose **Extensions → Install from VSIX** |
+| Node.js | [lexora-1.0.0.tgz](https://github.com/notfound07/lexora-language/releases/download/v1.0.0/lexora-1.0.0.tgz) | Install the CLI in a project |
+
+> Native installers are unsigned. The Mac package is not notarized. Compare your download with [SHA256SUMS.txt](https://github.com/notfound07/lexora-language/releases/download/v1.0.0/SHA256SUMS.txt). If your OS blocks installation, keep its protections enabled and use the browser editor. See the [installation and removal guide](docs/desktop-preview.md).
+
+### Install the CLI with npm
+
+Use a patched Node.js 24 release, at least 24.18, for the full feature set including SQLite. In the folder containing the downloaded tarball, run
 
 ```bash
 npm install ./lexora-1.0.0.tgz
 npx lexora version
+npx lexora repl
 ```
 
-## Write your first program
+In the REPL, enter `price is 12`, then `= price times 3`. Lexora prints `36`. Type `.help` for commands or `.exit` to leave. If you installed the CLI locally, prefix the commands below with `npx`.
 
-You can start with plain English. Write one instruction per line.
+## Learn the language
+
+English phrases and symbols can appear in the same program. For example, `If score is at least 60` and `If (score >= 60):` express the same condition. Compare [plain English](examples/plain-english.lex) with [mixed syntax](examples/mixed-syntax.lex).
+
+Use quotes when you mean literal text. An unbound word in a short assignment can become text, while `Say (name)` requires a defined variable. This distinction helps catch misspellings.
+
+Functions can take other functions as inputs. Here, `boost` remembers the bonus and adds it to each score.
 
 ```lex
-my name is Aman
-my age is 18
-Say Welcome to Lexora
-Say my name
-If my age is at least 18
-    Say You are an adult
-End
+Constant bonus as 3
+boost is function taking x returning x plus bonus
+scores is [10, 20, 30]
+Say run map items with scores along with boost
 ```
 
-Mix English and symbols whenever you like. Each row has the same effect in both styles.
+The result is `[13, 23, 33]`.
 
-| Plain English | With punctuation |
+| To explore | Start here |
 | --- | --- |
-| `my name is Aman` | `my name = "Aman";` (when `Aman` is unbound) |
-| `my age is 18` | `my age = 18;` |
-| `Add 1 to my age` | `my age = my age + 1;` |
-| `If my age is at least 18` | `If (my age >= 18):` |
-| `Say my name` | `Print(my name);` |
-| `fruits is a list of apples and oranges` | `fruits = [apples, oranges];` |
+| Lists, loops and pattern matching | [List operations](examples/lists-and-loops.lex) · [Ranges and Match](examples/ranges.lex) |
+| Functions and modules | [Recursion](examples/functions-and-recursion.lex) · [Callbacks](examples/callbacks.lex) · [Imports](examples/modules/main.lex) |
+| Data and storage | [JSON and CSV](projects/data/) · [SQLite transactions](projects/database/main.lex) |
+| Local web applications | [Hello server](projects/web/hello.lex) · [Web projects](projects/web/) |
+| Reusable packages | [Package manager](docs/packages.md) · [Example package](projects/packages/mathkit/) |
 
-The first use of `name is Aman` or `name = Aman` creates `name`. Later uses update it.
-Lexora looks up the complete name `Aman`. If no such variable exists, it uses the text **Aman**.
-Quotes always give you literal text. Use `Say (name)` to catch a misspelled variable.
+## Work with a project
 
-Run [plain-english.lex](examples/plain-english.lex) and [mixed-syntax.lex](examples/mixed-syntax.lex) to see the same program written both ways.
+| Command | Purpose |
+| --- | --- |
+| `lexora check scores.lex` | Check syntax, names and types without running the program |
+| `lexora run scores.lex` | Run the file |
+| `lexora debug scores.lex --break=4` | Pause before the condition, then type `step` or `continue` |
+| `lexora format scores.lex` | Print an indented copy without overwriting the file |
+| `lexora studio .` | Open the current project through a private local URL |
+| `lexora install` | Restore dependencies for a Lexora package |
+| `lexora help` | List commands and execution limits |
 
-## A longer example with Remember
-
-Create `welcome.lex`:
-
-```lex
-Remember my name as "Rahul"
-Remember my age as 25
-Say "Welcome to Lexora"
-If my age is at least 18
-    Say "You are an adult"
-Otherwise
-    Say "You are under 18"
-End if
-Add 5 to my age
-Show my age
-```
-
-Run it with:
-
-```bash
-lexora run welcome.lex
-```
-
-Output:
-
-```text
-Welcome to Lexora
-You are an adult
-30
-```
-
----
-
-## Core Design Principles
-
-- **Offline & Deterministic:** Every instruction is parsed using a documented grammar and explicit phrase registry—never AI guessing, external APIs, or JavaScript `eval`.
-- **Natural English Identifiers:** Multi-word identifiers such as `my name`, `total price`, and `user score` work naturally alongside single-word identifiers.
-- **Safe Normalization:** Only recognized instruction and expression phrases are normalized. String literals and user identifiers are preserved intact.
-- **Value Semantics & Lexical Scoping:** Variables follow lexical scope rules, lists and dictionaries use deep-copy value semantics, modules isolate private variables while exporting top-level functions cleanly via qualified imports (`Import math from "math.lex"`, `Run math's calculate`), and loops/recursion enforce configurable safety limits.
-- **Helpful Diagnostics:** Syntax, semantic, and runtime errors include file path, line/column numbers, source highlights, error codes, and actionable suggestions.
-
----
+Studio provides tabs, completion, live diagnostics and trace review. For files, HTTP, databases and local servers, use the CLI or connected Studio with a reviewed permission policy. Imported code shares the program's permissions. Keep Studio session URLs private. See [permissions](docs/prestable.md) and [security guidance](SECURITY.md).
 
 ## Build from source
 
-Use **Node.js 24.18+** for the full feature set including SQLite. The core interpreter targets Node.js 20+.
-
 ```bash
+git clone https://github.com/notfound07/lexora-language.git
+cd lexora-language
 npm ci
-npm run typecheck
-npm test
 npm run build
+node dist/cli/bin.js run examples/english-functions.lex
 ```
 
-Run the CLI locally during development:
+Run `npm run typecheck` and `npm test` before submitting changes. Integration tests need permission to listen on loopback. Run `npm run site` to build the five interactive lessons, then open `releases/v1.0.0/site/index.html`.
 
-```bash
-node dist/cli/bin.js run examples/acceptance.lex
-node dist/cli/bin.js run examples/plain-english.lex
-node dist/cli/bin.js run examples/mixed-syntax.lex
-node dist/cli/bin.js run examples/modules/main.lex
-node dist/cli/bin.js check examples/acceptance.lex
-node dist/cli/bin.js version
-node dist/cli/bin.js help
-```
+## Reference and community
 
-Or link globally:
+- **Language** · [Specification](docs/language-specification.md) · [Grammar](docs/grammar-reference.md) · [Standard library](docs/standard-library.md)
+- **Tools** · [CLI and debugger](docs/cli.md) · [Error reference](docs/error-reference.md) · [Studio and VS Code](docs/release.md)
+- **Implementation** · [Architecture](docs/architecture.md) · [Benchmarks](docs/benchmarks.md) · [Roadmap](docs/roadmap.md)
+- **Contribute** · [Development guide](CONTRIBUTING.md) · [Report a bug or share feedback](https://github.com/notfound07/lexora-language/issues/new/choose) · [Private security reports](SECURITY.md)
 
-```bash
-npm link
-lexora run examples/acceptance.lex
-```
-
----
-
-## CLI Commands
-
-| Command | Description |
-| --- | --- |
-| `lexora repl` | Start an interactive session |
-| `lexora debug <file.lex> --break=2` | Pause before line 2 |
-| `lexora format <file.lex>` | Print indented source |
-| `lexora run <file.lex>` | Parse, semantically check, and execute a `.lex` program |
-| `lexora check <file.lex>` | Lex, normalize, parse, and type-check without executing |
-| `lexora studio <folder>` | Start a local project editor |
-| `lexora serve <app.lex> --permissions=file.json` | Start a loopback web app |
-| `lexora install` | Restore project packages |
-| `lexora version` | Print the Lexora version |
-| `lexora help` | Show CLI usage and command help |
-
-Exit codes:
-- `0` — Success
-- `1` — Runtime error
-- `2` — Syntax or semantic error
-- `3` — CLI usage or file I/O error
-
----
-
-## Project Layout
-
-```text
-src/
-  core/              Source reader, span/error formatting, argument binder, sandboxed module loader, pipeline
-  lexer/             Tokenizer preserving literals and line/column spans
-  normalizer/        PhraseRegistry and instruction-only sentence normalizer
-  ast/               Typed AST node definitions and visitor utilities
-  parser/            Deterministic statement and expression parser
-  semantic/          Lexical scope resolution, type checker, semantic analyzer
-  runtime/           RuntimeValue semantics, lexical Environment, OperationRegistry
-  standard-library/  Explicitly registered built-in math, text, list, and conversion functions
-  interpreter/       AST statement interpreter and expression evaluator
-  cli/               Cross-platform CLI runner and entrypoint
-  host/              Opt-in files, networking, SQLite, web server and connected Studio
-  packages/          Manifest, resolver, lockfile and verified package cache
-desktop/             Portable editor, native wrappers and packaging
-projects/            Working host and package examples
-examples/            Sample .lex programs
-tests/               Unit and end-to-end integration tests (Vitest)
-docs/                Language spec, grammar, architecture, errors, and roadmap
-```
-
----
-
-## Documentation
-
-- [Hands-on tutorials](docs/guides.md)
-- [Language additions and permissions](docs/prestable.md)
-- [CLI and debugging](docs/cli.md)
-- [Standard library](docs/standard-library.md)
-- [Packages](docs/packages.md)
-- [Security review](SECURITY.md)
-- [Contributing and platform builds](CONTRIBUTING.md)
-- [Benchmarks](docs/benchmarks.md)
-- [Release notes](CHANGELOG.md)
-- [Language Specification](docs/language-specification.md)
-- [Grammar Reference](docs/grammar-reference.md)
-- [Architecture Overview](docs/architecture.md)
-- [Error Reference](docs/error-reference.md)
-- [Roadmap](docs/roadmap.md)
+Created by **[Aman Bhatt](https://github.com/notfound07)** · MIT license
