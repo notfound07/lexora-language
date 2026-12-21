@@ -1,7 +1,7 @@
 # Lexora Language Specification
 
 **Tagline:** *Programming should speak your language.*  
-**Development preview** [v0.9.0](../CHANGELOG.md)\
+**Development preview** [v0.9.3](../CHANGELOG.md)\
 **File Extension:** `.lex`
 
 See the [preview additions](prestable.md) for constants, ranges, match, callbacks, variable arguments, host permissions and web applications.

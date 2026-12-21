@@ -21,19 +21,8 @@ function updateText(code,start=0){
   editor.oninput ? editor.oninput() : editor.dispatchEvent(new Event('input'));
   editor.focus();
 }
-function indent(source){
-  let level=0;
-  return source.split('\n').map(raw=>{
-    const s=raw.trim();
-    if(!s)return '';
-    if(/^(?:otherwise|else|when|end)\b/i.test(s))level=Math.max(0,level-1);
-    const line=' '.repeat(prefs.spaces*level)+s;
-    if(/^(?:if|else|otherwise|when|match|for|repeat|until|while|(?:define|create) (?:a )?function)\b/i.test(s))level++;
-    return line;
-  }).join('\n');
-}
 $('format').onclick=()=>{
-  const code=indent(editor.value);
+  const code=LexoraTools.formatSource(editor.value,prefs.spaces);
   if(code!==editor.value)updateText(code,Math.min(editor.selectionStart,code.length));
   status('Formatted indentation');
 };
@@ -56,18 +45,13 @@ $('replace').onclick=()=>{
   if(parts.length>1)updateText(parts.join($('replacement').value));
   status('Replaced '+(parts.length-1)+' matches');
 };
-const phrases=['Say ','Remember ','Constant ','If ','Otherwise','End','For each ','For number from 1 to 10','Repeat 3 times','Match ','When ',
-  'While ','Until ','Continue','Break','Define function ','Return ','function taking x returning ','function named ','Run ','Import ',
-  'run map items with ','run read file with ','run http request with ','run query database with ','run parse json with ','run json text with '];
 $('complete').onclick=()=>{
   const panel=$('suggestions'),end=editor.selectionStart;
-  const word=editor.value.slice(0,end).match(/[a-z_0-9]+$/i)?.[0]||'';
-  const names=Array.from(editor.value.matchAll(/^\s*(?:remember |constant |define function )?([a-z_]\w*)\s+(?:is |as |with |[=])/gim),m=>m[1]);
-  const options=[...new Set([...names,...phrases])].filter(s=>s.toLowerCase().startsWith(word.toLowerCase())).slice(0,9);
+  const {start,options}=LexoraTools.completions(editor.value,end);
   panel.replaceChildren();
-  for(const item of options)button(panel,item,()=>{
-    const value=editor.value.slice(0,end-word.length)+item+editor.value.slice(end);
-    updateText(value,end-word.length+item.length);panel.hidden=true;
+  for(const item of options.slice(0,9))button(panel,item,()=>{
+    const value=editor.value.slice(0,start)+item+editor.value.slice(end);
+    updateText(value,start+item.length);panel.hidden=true;
   },'code');
   panel.hidden=!options.length;
   if(!options.length)status('No matching suggestions');

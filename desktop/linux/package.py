@@ -7,9 +7,9 @@ from pathlib import Path
 import tarfile
 
 ROOT=Path(__file__).resolve().parents[2]
-OUT=ROOT/'releases'/'v0.9.0-preview'
 BUILD=ROOT/'desktop'/'build'
 VERSION=json.loads((ROOT/'package.json').read_text())['version']
+OUT=ROOT/'releases'/f'v{VERSION}-preview'
 RUNTIMES={
     'amd64':('x64','e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17'),
     'arm64':('arm64','1d72b6c0f94bed300f455af7a57c373b1b899cf6768c51176b336a200db5de31'),

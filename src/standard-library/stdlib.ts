@@ -283,9 +283,6 @@ export function createStandardRegistry(): OperationRegistry {
     description: 'Returns a new sorted copy of a list of numbers or text.',
     execute: ([items], span) => {
       const els = requireList(items!, 'sort', span);
-      if (els.length <= 1) {
-        return makeList(els);
-      }
       if (els.every(isNumericValue)) {
         const sorted = [...els].sort((a, b) => a.value - b.value);
         return makeList(sorted);
@@ -312,11 +309,11 @@ export function createStandardRegistry(): OperationRegistry {
     execute: ([startVal, endVal], span) => {
       const start = requireInteger(startVal!, 'range', span);
       const end = requireInteger(endVal!, 'range', span);
-      if (end < start) {
-        return makeList([]);
-      }
       if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)) {
         throw new LexoraRuntimeError('LEX-RUN-006','Range endpoints must be safe integers.',span);
+      }
+      if (end < start) {
+        return makeList([]);
       }
       const len = end - start + 1;
       if (len > MAX_RANGE_LENGTH) {

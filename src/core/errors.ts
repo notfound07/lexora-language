@@ -95,8 +95,14 @@ export class LexoraError extends Error {
       }
     }
 
-    if (this.suggestion) {
-      lines.push(`Suggestion: ${this.suggestion}`);
+    const suggestion = this.suggestion ?? ({
+      'LEX-RUN-006': 'Check loop termination, range size and output volume. Try a smaller input first.',
+      'LEX-IO-005': 'Use a relative .lex path inside the project and check the module root.',
+      'LEX-SYN-009': 'Match each opening block to an End, starting with the innermost block.',
+      'LEX-SEM-001': 'Check spelling and declare the variable in this scope before using it.'
+    } as Partial<Record<ErrorCode,string>>)[this.code];
+    if (suggestion) {
+      lines.push(`Suggestion: ${suggestion}`);
     }
 
     for(const {name,span} of this.frames) lines.push('  at '+name+' ('+span.filePath+':'+span.start.line+':'+span.start.column+')');

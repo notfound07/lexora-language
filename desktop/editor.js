@@ -88,9 +88,40 @@ function position() {
   $('highlight').scrollLeft=editor.scrollLeft;
   $('gutter').scrollTop=editor.scrollTop;
 }
+let lintTimer, lintWorker;
+function cancelLint(){
+  clearTimeout(lintTimer);
+  lintWorker?.terminate();
+  lintWorker=null;
+}
+function projectFiles(){
+  if(!active.project)return {};
+  return Object.fromEntries([...entries].filter(([,doc])=>doc.project).map(([name,doc])=>[name,doc.draft??doc.saved]));
+}
+function scheduleLint(){
+  cancelLint();
+  if(active.connected || editor.value.length>262144)return;
+  lintTimer=setTimeout(()=>{
+    const url=URL.createObjectURL(new Blob([bundle.worker],{type:'text/javascript'}));
+    try{
+      const job=lintWorker=new Worker(url);
+      job.onmessage=({data})=>{
+        if(job!==lintWorker)return;
+        cancelLint();
+        diagnostic=data.line||0;
+        position();
+        status(data.error ? data.error.split('\n').slice(0,2).join(' ') : 'Checked');
+      };
+      job.onerror=()=>{if(job===lintWorker)cancelLint();};
+      job.postMessage({mode:'check',source:editor.value,name:active.name,files:projectFiles()});
+      lintTimer=setTimeout(cancelLint,3000);
+    }finally{URL.revokeObjectURL(url);}
+  },400);
+}
 editor.addEventListener('input',()=>{
   if(worker)stop();resetTrace();paint();list();status('Editing');$('goto').hidden=true;
   $('suggestions').hidden=true;
+  scheduleLint();
   clearTimeout(autoTimer);
   const doc=active;
   if(prefs.autosave && (doc.handle||doc.nativeId||doc.connected) && !doc.name.startsWith('lexora_modules/')){
@@ -125,6 +156,7 @@ function resetTrace(){
 }
 function clear() { resetTrace(); $('output').textContent='';$('output').className='';$('goto').hidden=true;$('result').textContent=''; }
 function execute(mode) {
+  cancelLint();
   if(connected && active.connected && mode!=='trace')return projectCommand(mode,active.name);
   stop();clear();
   const start=performance.now();
@@ -158,8 +190,7 @@ function execute(mode) {
       status(data.code?'Check the highlighted error':'Ready');
     };
     worker.onerror=()=>{finish('Error','bad');showError(new Error('The interpreter could not start. Reopen Lexora Studio.'));};
-    const files=Object.fromEntries([...entries].filter(([,doc])=>doc.project).map(([name,doc])=>[name,doc.draft??doc.saved]));
-    worker.postMessage({mode,source:editor.value,name:active.name,files:active.project?files:{}});
+    worker.postMessage({mode,source:editor.value,name:active.name,files:projectFiles()});
     timer=setTimeout(()=>{finish('Stopped','bad');status('Execution time limit reached.');},prefs.duration*1000);
   } catch(e){finish('Error','bad');showError(e);}
   finally {URL.revokeObjectURL(url);}
@@ -195,6 +226,7 @@ function closeTab(doc){
   }else{list();modified();}
 }
 function activate(doc,force=false) {
+  cancelLint();
   if (!force && active===doc) return;
   if(active && active!==doc){active.cursor=editor.selectionStart;active.offset=editor.scrollTop;}
   if(worker)stop();
@@ -221,7 +253,7 @@ function openProject(docs,approved=false) {
 }
 function markSaved(doc,name,source,handle,nativeId) {
   if(!doc) return;
-  if(!entries.has(doc.name))return;
+  if(entries.get(doc.name)!==doc)return;
   if(name===doc.name)Object.assign(doc,{saved:source,handle,nativeId});
   else {
     if(entries.has(name)){showError(new Error('Saved a copy. Reopen it to refresh the workspace.'));return;}

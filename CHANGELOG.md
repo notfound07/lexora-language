@@ -1,5 +1,22 @@
 # Lexora releases
 
+## 0.9.3 preview · unpublished
+
+- Build a local learning site, five runnable lessons, a read-only registry and an installer download page.
+- Check platform builds and the dependency audit before tag publication. Add a signed, optional portable update channel.
+
+## 0.9.2 developer tools · included in 0.9.3
+
+- Add an interactive session, breakpoint debugger, shared indentation formatter, phrase completion, live diagnostics, fallback hints and a VS Code extension.
+
+## 0.9.1 fixes · included in 0.9.3
+
+- Avoid a second deep copy when iterating a list variable. Check permission field types and compare all 25 example outputs against the previous preview.
+
+- Studio ignores delayed save confirmations from a previous workspace, even when filenames match.
+- The CLI reports an empty `--permissions=` filename before it runs, checks or serves a program.
+- `sort` now checks the type of a single item. `range` checks both endpoints for safe integers even if the resulting list would be empty.
+
 ## 0.9.0 development preview · 21 December 2026
 
 - Accept `along with` between call inputs while keeping `and` for logic and commas for conventional calls. Use [English functions](examples/english-functions.lex) without punctuation.

@@ -120,4 +120,26 @@ assert.equal(auto.type,'save');assert.equal(auto.id,'file2');
 get('files').children[0].click();studio.saved('other.lex',auto.source,'file2',auto.ticket);
 assert.equal(input.value,'Say first');
 assert.equal(get('dirty').hidden,true);
+// A delayed Save As response must stay with the originating workspace.
+studio.command('saveas');
+const pendingCopy=messages.at(-1);
+assert.equal(pendingCopy.type,'save');
+studio.project([{name:'main.lex',saved:'Say replacement',nativeId:'new-main'}]);
+studio.saved('copy.lex',pendingCopy.source,'old-copy',pendingCopy.ticket);
+assert.equal(input.value,'Say replacement');
+assert.equal(get('files').children.length,1,'An earlier project must not add files to this workspace');
 console.log('Studio tabs, draft preservation, formatting, replacement, completion, trace, terminal, packages and auto-save passed.');
+
+get('autosave').checked=false;get('autosave').onchange();
+edit('Say "oops');
+await new Promise(resolve=>setTimeout(resolve,520));
+assert.equal(get('diagnostic').hidden,false);
+assert.match(get('state').textContent,/LEX-SYN/);
+edit('Say run squ');input.setSelectionRange(11,11);get('complete').click();
+get('suggestions').children[0].click();
+assert.equal(input.value,'Say run square root with ');
+edit('Say 42');
+await new Promise(resolve=>setTimeout(resolve,520));
+assert.equal(get('diagnostic').hidden,true);
+assert.equal(get('state').textContent,'Checked');
+console.log('Live diagnostics and phrase completion passed.');

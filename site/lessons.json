@@ -1,0 +1,7 @@
+[
+  ["First words","Say prints a value. Double quotes keep the words inside them together.","Change the name and run it again.","name is \"Aman\"\nSay \"Hello, ${name}!\"","Hello, Aman!"],
+  ["Decisions","If chooses which lines to execute. End closes the decision.","Try a score below 60.","score is 83\nIf score is at least 60\n    Say \"Passed\"\nOtherwise\n    Say \"Try again\"\nEnd","Passed"],
+  ["Loops","For each visits the list in order. The loop variable holds one value at a time.","Add another number to the list.","scores is [4, 6, 8]\nFor each score in scores\n    Say score times 2\nEnd","8\n12\n16"],
+  ["Functions","Define a reusable calculation and pass in a value with Run.","Change the multiplier to 3.","Define function double with value\n    Return value times 2\nEnd\nSay run double with 21","42"],
+  ["Callbacks","Map applies a function to each element and returns a new list.","Change the bonus and compare the result.","bonus is 3\nboost is function taking x returning x plus bonus\nscores is [1, 2]\nSay run map items with scores along with boost","[4, 5]"]
+]

@@ -37,7 +37,7 @@ try {
   if (!(Test-Path $iscc)) {$iscc='ISCC.exe'}
   & $iscc desktop\windows\installer.iss
   if ($LASTEXITCODE) {throw 'Inno Setup build failed'}
-  Compress-Archive -Path "$bundle\*" -DestinationPath "releases\v0.9.0-preview\Lexora-Portable-$version-$Arch.zip" -Force
+  Compress-Archive -Path "$bundle\*" -DestinationPath "releases\v${version}-preview\Lexora-Portable-$version-$Arch.zip" -Force
 } finally {
   Remove-Item -LiteralPath $temp -Recurse -Force
 }

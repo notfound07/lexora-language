@@ -24,13 +24,17 @@ const worker = engine + '\nself.onmessage = e => self.postMessage(LexoraEngine.e
 const examples = ['plain-english','mixed-syntax','lists-and-loops','grade-calculator','functions-and-recursion','dictionaries','ranges','callbacks','english-functions'];
 const samples = Object.fromEntries(examples.map(key => [key, read('../examples/' + key + '.lex')]));
 const data = JSON.stringify({ worker, samples, version }).replaceAll('<','\\u003c');
+const shared = await build({
+  stdin:{contents:"export {formatSource} from '../src/tooling/format.ts'; export {completions} from '../src/tooling/completions.ts';",resolveDir:base},
+  bundle:true,platform:'browser',format:'iife',globalName:'LexoraTools',minify:true,write:false
+});
 const html = read('editor.html')
   .replace('/*THEME*/', () => read('editor.css')+'\n'+read('workbench.css'))
   .replace('/*DATA*/', () => 'const bundle = ' + data + ';')
-  .replace('/*APP*/', () => read('editor.js')+'\n'+read('workbench.js'));
+  .replace('/*APP*/', () => shared.outputFiles[0].text+'\n'+read('editor.js')+'\n'+read('workbench.js'));
 writeFileSync(path.join(out, 'Lexora.html'), html);
 icons(out);
-const preview = path.join(base, '../releases/v0.9.0-preview');
+const preview = path.join(base, '../releases/v'+version+'-preview');
 mkdirSync(path.join(base,'../dist/cli'),{recursive:true});
 writeFileSync(path.join(base,'../dist/cli/Lexora.html'),html);
 mkdirSync(preview, { recursive: true });

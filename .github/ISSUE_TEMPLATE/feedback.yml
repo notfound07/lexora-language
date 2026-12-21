@@ -1,0 +1,32 @@
+name: Preview feedback
+description: Share an experience or suggest an improvement.
+title: "[Feedback] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is public. Leave out private code, personal details and session links.
+        Report security concerns privately using the repository security policy.
+  - type: input
+    id: context
+    attributes:
+      label: Which version and platform did you try?
+      placeholder: Lexora 0.9.0, Studio on macOS Apple Silicon
+  - type: textarea
+    id: task
+    attributes:
+      label: What were you trying to do?
+      description: Describe a real task and how far you got.
+    validations:
+      required: true
+  - type: textarea
+    id: experience
+    attributes:
+      label: What worked well or got in your way?
+      description: A specific moment or example helps us understand the impact.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: What would make that task easier?

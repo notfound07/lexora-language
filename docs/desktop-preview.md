@@ -1,4 +1,4 @@
-# Install Lexora Studio 0.9.0 preview
+# Install Lexora Studio 0.9.3 preview
 
 This is a local development build. Keep your operating system's security protections enabled. If an unsigned installer is blocked, use the portable editor. For a test project, save work to a folder you control, separate from the installed tools.
 
@@ -15,7 +15,7 @@ The result should be **Aman**. Save as `hello.lex`. The portable editor includes
 
 ## Mac
 
-Use the universal disk image and open the enclosed package, or open the package directly. Installation needs administrator permission. Launch Lexora Studio in Applications. Open a new login shell and run `lexora version`. Expect `lexora 0.9.0`. The bundle includes the CLI runtime. Apple Silicon and Intel are build targets with a minimum deployment target of macOS 13. This package has no Developer ID signature or notarization.
+Use the universal disk image and open the enclosed package, or open the package directly. Installation needs administrator permission. Launch Lexora Studio in Applications. Open a new login shell and run `lexora version`. Expect `lexora 0.9.3`. The bundle includes the CLI runtime. Apple Silicon and Intel are build targets with a minimum deployment target of macOS 13. This package has no Developer ID signature or notarization.
 
 The installer places the app in `/Applications/Lexora Studio.app` and creates `/private/etc/paths.d/lexora` with the app's Helpers directory. Keep the app in Applications. Use `which -a lexora` to check for shadowing by an older CLI. To remove the preview, quit the editor and move the app to Trash. An administrator can remove that paths.d file after confirming that it only refers to this installation. The package receipt identifier is `dev.lexora.studio.pkg`.
 
@@ -29,7 +29,7 @@ Run `Uninstall Lexora.cmd` in the extracted folder or installed preview folder t
 
 ## Linux
 
-Choose the AMD64 package for x86-64 or the ARM64 package for AArch64 on a Debian-based system. Install the local file using your package manager, for example `sudo apt install ./lexora_0.9.0_amd64.deb` in the download folder. Open Lexora Studio in the Applications menu or run `lexora-studio`. The editor uses your default browser. Run `lexora version` as a normal user.
+Choose the AMD64 package for x86-64 or the ARM64 package for AArch64 on a Debian-based system. Install the local file using your package manager, for example `sudo apt install ./lexora_0.9.3_amd64.deb` in the download folder. Open Lexora Studio in the Applications menu or run `lexora-studio`. The editor uses your default browser. Run `lexora version` as a normal user.
 
 The locally assembled packages use compatible Node.js if present. Otherwise the CLI downloads a private runtime once, checks the pinned hash and stores it under the user's cache directory. The desktop editor works offline. The native build workflow can bundle that runtime for a fully offline install. Use `sudo apt remove lexora` to remove the package. Private downloads remain in the user's Lexora cache.
 

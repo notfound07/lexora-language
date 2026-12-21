@@ -9,6 +9,11 @@ Run `lexora help` for usage or `lexora version` to identify the active CLI. In a
 | `lexora serve <app.lex> --permissions=policy.json --port=8080` | Register a development server on loopback, then stop with Ctrl+C |
 | `lexora studio <folder>` | Print the private URL for [connected Studio](desktop-preview.md) |
 | `lexora init`, `install`, `uninstall`, `update`, `list`, `search`, `publish` | [Manage packages](packages.md) in the current directory |
+| `lexora repl` | Start a stateful interactive session |
+| `lexora debug <file.lex> --break=3,7` | Pause before executable statements on selected lines |
+| `lexora format <file.lex>` | Print an indented copy to standard output |
+
+See the [interactive guide](preview-093.md) for session commands, debugger controls and limitations.
 
 ## Inspect a run
 

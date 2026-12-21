@@ -1,3 +1,5 @@
+import { debug, repl } from './interactive.js';
+import { formatSource } from '../tooling/format.js';
 import { startStudio } from '../host/studio.js';
 import { packages,packageCommands } from '../packages/manager.js';
 import { createHost,loadPolicy } from '../host/index.js';
@@ -36,6 +38,9 @@ export function getHelpText(): string {
     `Lexora v${LEXORA_VERSION} — ${LEXORA_TAGLINE}`,
     '',
     'Usage:',
+    '  lexora repl                        Interactive session (.help for commands)',
+    '  lexora debug <file.lex> [--break=2,5]  Pause before selected lines',
+    '  lexora format <file.lex>           Print formatted source without editing the file',
     '  lexora run <file.lex> [options]    Run a Lexora program',
     '  lexora check <file.lex>            Check syntax, scopes, and types without executing',
     '  lexora studio <project-folder> [--permissions=file.json] [--registry=folder]',
@@ -183,6 +188,15 @@ export function runCli(
   let host:ReturnType<typeof createHost>|undefined;
 
   try {
+    if (command === 'repl' && !rest.length) { repl(streams); return ExitCode.Success; }
+    if (command === 'format' || command === 'debug') {
+      if (!rest[0] || (command === 'format' && rest.length !== 1))
+        throw new LexoraIOError('LEX-IO-004', 'Usage: lexora '+command+' <file.lex>');
+      loadedSource = readSourceFileSync(rest[0]);
+      if (command === 'debug') debug(loadedSource,rest.slice(1),streams);
+      else streams.stdout(formatSource(loadedSource.content).replace(/\n$/, ''));
+      return ExitCode.Success;
+    }
     if(command==='studio'){startStudio(rest);return ExitCode.Success;}
     if(packageCommands.includes(command)){
       try{for(const line of packages(argv))streams.stdout(line);return ExitCode.Success;}
@@ -192,6 +206,7 @@ export function runCli(
     const args=sep<0?[]:rest.splice(sep).slice(1);
     const perm=rest.findIndex(s=>s.startsWith('--permissions='));
     const policy=perm<0?undefined:rest.splice(perm,1)[0]!.slice('--permissions='.length);
+    if (policy === '') throw new LexoraIOError('LEX-IO-004', 'Missing JSON file path for --permissions.');
     const serving=command==='serve';
     if (command==='run'||command==='check'||serving) host=createHost(loadPolicy(policy),args);
     if (command === 'check') {

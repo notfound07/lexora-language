@@ -1,6 +1,10 @@
 # Lexora pre-stable development log
 
-Target 0.9.0. The 1.0.0 release stays closed until the language, tooling, security and installation checks below pass. Each milestone needs tests, examples, compatibility review, release notes and a local checkpoint. The working tree initially contained 69 changed or new paths. Local snapshots are in the separate repository under releases/development-checkpoints because the original Git metadata is read-only.
+Target 0.9.3 preview. See [the release procedure](docs/preview-093.md). The following 0.9.0 notes record the earlier baseline. The 1.0.0 release stays closed until the language, tooling, security and installation checks below pass. Each milestone needs tests, examples, compatibility review, release notes and a local checkpoint. The working tree initially contained 69 changed or new paths. Local snapshots are in the separate repository under releases/development-checkpoints because the original Git metadata is read-only.
+
+## 0.9.1 follow-up · 22 December 2026
+
+The preview at `97f7cae` passed all seven jobs in GitHub Actions run 2. These results predate the following fixes. The new tests cover Studio save replies after a project switch, CLI permission arguments, singleton sorting and unsafe range endpoints. Local type checking, the build, 25 desktop comparisons and editor simulations passed. Vitest passed 289 of 297 tests. Eight loopback tests failed in the restricted environment. Repeat the full suite on a network-enabled runner before release.
 
 ## Starting audit
 

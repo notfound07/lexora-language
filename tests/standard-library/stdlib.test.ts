@@ -15,6 +15,22 @@ const span = createSpan('stdlib.lex', createLocation(1, 1, 0), createLocation(1,
 describe('standard-library/stdlib', () => {
   const reg = createStandardRegistry();
 
+  it('checks sort element types even for a single item', () => {
+    const sort = reg.get('sort')!;
+    expect(() => sort.execute([makeList([makeBoolean(true)])], span))
+      .toThrowError(expect.objectContaining({ code: 'LEX-RUN-002' }));
+    for (const items of [[], [makeInteger(1)], [makeString('a')]]) {
+      expect(sort.execute([makeList(items)], span)).toEqual(makeList(items));
+    }
+  });
+
+  it('checks safe endpoints before returning an empty range', () => {
+    const range = reg.get('range')!;
+    expect(() => range.execute([makeInteger(Number.MAX_SAFE_INTEGER + 1), makeInteger(0)], span))
+      .toThrowError(expect.objectContaining({ code: 'LEX-RUN-006' }));
+    expect(range.execute([makeInteger(2), makeInteger(1)], span)).toEqual(makeList([]));
+  });
+
   it('executes math functions safely', () => {
     expect(reg.get('abs')!.execute([makeInteger(-9)], span)).toEqual(makeInteger(9));
     expect(reg.get('round')!.execute([makeDecimal(3.6)], span)).toEqual(makeInteger(4));

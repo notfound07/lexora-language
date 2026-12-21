@@ -108,9 +108,8 @@ export class Interpreter {
     );
   }
 
-  public execute(program: Program): void {
+  public execute(program: Program, globalEnv = new Environment()): void {
     this.resetBudget();
-    const globalEnv = new Environment();
     this.executeModuleStatements(program, globalEnv);
   }
 
@@ -463,10 +462,12 @@ export class Interpreter {
           );
         }
 
-        // Iterate over snapshot copy for predictable value semantics
-        const snapshot = iterVal.elements.map(cloneValue);
-        if (stmt.reverse) snapshot.reverse();
-        for (const item of snapshot) {
+        // Identifier evaluation already returns a deep copy. Other expressions
+        // can come from host operations, so retain their defensive snapshot.
+        const snapshot = stmt.iterable.kind === 'IdentifierExpr'
+          ? iterVal.elements : iterVal.elements.map(cloneValue);
+        for (let i = 0; i < snapshot.length; i++) {
+          const item = snapshot[stmt.reverse ? snapshot.length - i - 1 : i]!;
           this.countLoopIteration(stmt.span);
           const loopEnv = env.createChild();
           loopEnv.defineVariable(stmt.itemName, item);

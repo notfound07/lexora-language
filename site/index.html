@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; worker-src 'self' blob:; style-src 'unsafe-inline'; base-uri 'none'; object-src 'none'">
+<title>Lexora · Learn and run Lexora</title>
+<style>/*CSS*/</style>
+</head>
+<body>
+<header><a class="brand" href="#home"><b>L</b> Lexora</a>
+<nav><a href="#learn">Learn</a><a href="#packages">Packages</a><a href="#downloads">Downloads</a><a href="https://github.com/notfound07/lexora-language">GitHub ↗</a></nav></header>
+<main id="home">
+<section id="learn">
+<div class="intro"><small>DEVELOPER PREVIEW &nbsp; / &nbsp; V@VERSION@</small>
+<h1>Write your first<br>Lexora program.</h1>
+<p>Choose a lesson, edit the example and run it in your browser. Your code stays on this device.</p></div>
+<div class="lab">
+<div class="lessons"><small>INTERACTIVE GUIDE</small><div id="choices"></div>
+<h2 id="topic"></h2><p id="explain"></p><p id="challenge"></p></div>
+<div class="terminal"><div class="bar"><strong>main.lex</strong><button id="reset">Reset</button><button id="run">▶ Run</button></div>
+<textarea aria-label="Lexora source" spellcheck="false" id="source" autocomplete="off"></textarea>
+<div class="bar result"><span>OUTPUT</span><span id="state" role="status"></span><button id="save">Save .lex ↓</button></div>
+<pre id="output" aria-live="polite"></pre></div></div>
+<p class="fine">Run with Ctrl or ⌘ + Enter. For tabs, formatting and trace review, <a href="./Lexora.html">open Studio ↗</a>.</p>
+</section>
+<section id="packages"><small>PACKAGE REGISTRY</small><h2>Reuse a function</h2>
+<p>Install a reviewed package in a new project directory. This read-only registry accepts contributions through <a href="https://github.com/notfound07/lexora-language/pulls">pull requests</a>.</p>
+<label>Find a package <input id="search" type="search" placeholder="Search by name"></label>
+<div id="catalog"></div>
+<p class="fine">Check the package source before granting host permissions. <a href="./registry/index.json">View the registry index ↗</a></p></section>
+<section id="downloads"><small>DOWNLOADS &nbsp; / &nbsp; V@VERSION@</small><h2>Run Lexora locally</h2>
+<p id="download-note">Preview builds are unsigned. Check <a href="https://github.com/notfound07/lexora-language/releases">release availability</a> and compare the SHA-256 checksum before installing. Native files are available after publication.</p>
+<div class="downloads" id="assets"></div>
+<p><a href="https://github.com/notfound07/lexora-language/blob/main/docs/desktop-preview.md">Installation guide ↗</a></p></section>
+</main>
+<footer>Lexora · Preview @VERSION@ <a href="https://github.com/notfound07/lexora-language/issues/new/choose">Give feedback ↗</a></footer>
+<script>/*DATA*/</script><script>/*APP*/</script>
+</body></html>

@@ -1,7 +1,7 @@
 {
   "name": "lexora",
-  "version": "0.9.0",
-  "description": "Lexora — Programming should speak your language. A deterministic natural-English programming language and custom interpreter.",
+  "version": "0.9.3",
+  "description": "Lexora \u2014 Programming should speak your language. A deterministic natural-English programming language and custom interpreter.",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
@@ -35,7 +35,10 @@
     "desktop:test": "npm run build && node desktop/verify.mjs && node desktop/editor.test.mjs && node desktop/verify-host.mjs",
     "desktop:mac": "npm run desktop:test && bash desktop/mac/package.sh",
     "desktop:linux": "npm run desktop:test && node desktop/host.mjs && python3 desktop/linux/package.py",
-    "desktop:windows": "npm run desktop:test && node desktop/windows/package.mjs"
+    "desktop:windows": "npm run desktop:test && node desktop/windows/package.mjs",
+    "site": "npm run build && node tools/site.mjs",
+    "extension": "node tools/extension.mjs",
+    "distribution": "npm run site && npm run extension && node desktop/host.mjs && node tools/distribution.test.mjs && node tools/portable.test.mjs"
   },
   "engines": {
     "node": ">=20.0.0"

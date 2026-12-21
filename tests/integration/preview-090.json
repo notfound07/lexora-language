@@ -1,0 +1,176 @@
+{
+  "acceptance.lex": [
+    "Welcome to Lexora",
+    "You are an adult",
+    "30"
+  ],
+  "break-loop.lex": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "Loop stopped at 5"
+  ],
+  "callbacks.lex": [
+    "[3, 5, 7]",
+    "[1, 2, 3]"
+  ],
+  "continue-loop.lex": [
+    "1",
+    "2",
+    "3",
+    "4",
+    "6",
+    "7"
+  ],
+  "dictionaries.lex": [
+    "Empty settings count: 0",
+    "Name: Rahul",
+    "Age next year: 26",
+    "Has city: true",
+    "Has zip: false",
+    "Updated: Rahul, 26, Engineer",
+    "Keys: [\"name\", \"age\", \"city\", \"active\", \"role\"]",
+    "Original city: Delhi",
+    "Copy city: Mumbai"
+  ],
+  "english-functions.lex": [
+    "[4, 5]",
+    "20"
+  ],
+  "functions-and-recursion.lex": [
+    "Hello, Rahul",
+    "5! = 120",
+    "LEXORA LANGUAGE"
+  ],
+  "grade-calculator.lex": [
+    "Score 95 -> Grade A",
+    "Score 82 -> Grade B",
+    "Score 74 -> Grade C",
+    "Score 58 -> Grade F",
+    "Average score: 77.25"
+  ],
+  "hello.lex": [
+    "Hello from Lexora",
+    "Current version: 0.9.0",
+    "Programming should speak your language.",
+    "true",
+    "Ready to explore!"
+  ],
+  "lists-and-loops.lex": [
+    "Total fruits: 4",
+    "First fruit: apple",
+    "Second fruit: banana",
+    "Last fruit: mango",
+    "[\"apple\", \"banana\", \"cherry\", \"mango\"]",
+    "[\"apple\", \"banana\", \"cherry\", \"mango\", \"orange\"]",
+    "Fruit -> apple",
+    "Fruit -> banana",
+    "Fruit -> cherry",
+    "Fruit -> mango",
+    "Repeated count: 3"
+  ],
+  "mixed-function-calls.lex": [
+    "[Lexora v0.2.0] by Anonymous (development)",
+    "[Lexora v0.2.1] by Core Team (production)"
+  ],
+  "mixed-syntax.lex": [
+    "Welcome to Lexora",
+    "Aman",
+    "You are an adult",
+    "apples",
+    "oranges"
+  ],
+  "modules/main.lex": [
+    "Sum calculate: 30",
+    "Scaled calculate: 90",
+    "Taxed (module default): 118",
+    "Local variable isolated: 0.5",
+    "Factorial 5: 120",
+    "[V0.2] Modules Ready",
+    "[MOD] Lexora: total=40",
+    "math | text-tools | main"
+  ],
+  "modules/math.lex": [],
+  "modules/text-tools.lex": [],
+  "multiline-expressions.lex": [
+    "Total is: 60",
+    "Grouped result: 30",
+    "Hello from Lexora",
+    "Total is greater than 50",
+    "While count reached: 3",
+    "Until count reached: 5"
+  ],
+  "named-arguments.lex": [
+    "Rahul (Compiler Engineer) based in Bengaluru",
+    "Ananya (Designer) based in Mumbai",
+    "Area 1: 60",
+    "Area 2: 32",
+    "Lexora | Named | Args"
+  ],
+  "nested-dictionaries.lex": [
+    "Profile: Rahul from Delhi, India",
+    "Top skill: TypeScript",
+    "Moved to: New Delhi",
+    "Caller city preserved: New Delhi",
+    "Returned city: Bangalore",
+    "Ada: Architect",
+    "Grace: Compiler Lead"
+  ],
+  "nested-loop-control.lex": [
+    "Row 1, Col 1",
+    "Row 1, Col 3",
+    "Row 3, Col 1",
+    "Row 3, Col 3",
+    "Finished nested search"
+  ],
+  "optional-arguments.lex": [
+    "Hello, Rahul!",
+    "Welcome, Maya!",
+    "Good morning, Vikram.",
+    "Standard total: 118",
+    "Discounted total: 103",
+    "Updated tax total: 105"
+  ],
+  "plain-english.lex": [
+    "Welcome to Lexora",
+    "Aman",
+    "You are an adult",
+    "apples",
+    "oranges"
+  ],
+  "ranges.lex": [
+    "Perfect",
+    "8",
+    "4",
+    "2"
+  ],
+  "string-interpolation.lex": [
+    "Hello, Rahul!",
+    "Your final score is 100.",
+    "Single quotes also interpolate: Rahul (95)",
+    "Passed: true, ratio: 0.95, extra: nothing",
+    "Items (2): [\"Lexora\", \"V0.2\"]",
+    "Badge: [LANG] Lexora",
+    "Multi-line interpolation: [SUM] 100",
+    "This is {not interpolation}",
+    "JSON-style text: {\"name\": \"Rahul\", \"score\": 95}",
+    "Escaped marker: ${name} and literal backslash: \\Rahul"
+  ],
+  "until-loop.lex": [
+    "Counter reached 1",
+    "Counter reached 2",
+    "Counter reached 3",
+    "Counter reached 4",
+    "Counter reached 5",
+    "Loop complete!"
+  ],
+  "while-loop.lex": [
+    "Counter is 0",
+    "Counter is 1",
+    "Counter is 2",
+    "Counter is 3",
+    "Counter is 4",
+    "Finished While loop at 5"
+  ]
+}

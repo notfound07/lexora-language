@@ -1,0 +1,37 @@
+name: Bug report
+description: Report a reproducible problem in Lexora or Studio.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Reports are public. Remove credentials, private paths and Studio session links.
+        For security issues, follow [SECURITY.md](https://github.com/notfound07/lexora-language/security/policy) privately.
+  - type: input
+    id: environment
+    attributes:
+      label: Version, operating system and processor
+      description: Include the output of `lexora version` if available and how you installed it.
+      placeholder: 0.9.0, Windows 11 x64, EXE installer
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce it?
+      description: Include the smallest example program, exact command or editor actions.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead?
+      description: Include any error code and say whether it happens every time.
+    validations:
+      required: true

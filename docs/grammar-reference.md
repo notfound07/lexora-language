@@ -1,6 +1,6 @@
 # Lexora Grammar Reference
 
-This reference covers the syntax of Lexora v0.9.0 preview after tokenization and phrase normalization.
+This reference covers the syntax of Lexora v0.9.3 preview after tokenization and phrase normalization.
 
 ---
 

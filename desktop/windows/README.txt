@@ -1,4 +1,4 @@
-Lexora Studio for Windows - desktop preview / Lexora 0.9.0
+Lexora Studio for Windows - desktop preview / Lexora @VERSION@
 
 1. Extract the entire ZIP, then open the Lexora Studio Preview folder.
 2. Double-click Install Lexora.cmd and follow the prompts.

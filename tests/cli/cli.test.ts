@@ -32,6 +32,13 @@ describe('cli/runCli', () => {
     expect(invokeCli(['help']).out[0]).toContain(`Lexora v${pkg.version}`);
   });
 
+  it.each(['check', 'run', 'serve'])('rejects an empty permission filename for %s', command => {
+    const result = invokeCli([command, 'examples/callbacks.lex', '--permissions=']);
+    expect(result.code).toBe(ExitCode.UsageOrIOError);
+    expect(result.err.join(' ')).toContain('--permissions');
+    expect(result.out).toEqual([]);
+  });
+
   it('shows run and check commands in help', () => {
     const help = invokeCli(['help']);
     expect(help.code).toBe(ExitCode.Success);

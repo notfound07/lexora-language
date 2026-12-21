@@ -1,11 +1,25 @@
 name: Build Lexora preview
 on:
-  # Limit automatic runs to CI changes on this development branch.
+  pull_request:
+    branches: [main]
   push:
-    branches: [development/v0.2]
+    branches: [main, development/v0.2]
+    tags: ['v*-preview']
     paths:
       - .github/workflows/preview.yml
       - .github/scripts/**
+      - src/**
+      - tools/**
+      - site/**
+      - vscode/**
+      - desktop/**
+      - tests/**
+      - examples/**
+      - projects/**
+      - package.json
+      - package-lock.json
+      - tsconfig.json
+      - vitest.config.ts
   workflow_dispatch:
 permissions:
   contents: read
@@ -40,8 +54,8 @@ jobs:
           retention-days: 7
           name: lexora-windows
           path: |
-            releases/v0.9.0-preview/*.exe
-            releases/v0.9.0-preview/*.zip
+            releases/v*-preview/*.exe
+            releases/v*-preview/*.zip
           if-no-files-found: error
   windows:
     name: Windows · ${{ matrix.cpu }} · test and install
@@ -112,7 +126,7 @@ jobs:
       - name: Install and verify Debian package
         run: |
           set -euo pipefail
-          sudo dpkg -i releases/v0.9.0-preview/*_${{ matrix.arch }}.deb
+          sudo dpkg -i releases/v*-preview/*_${{ matrix.arch }}.deb
           trap 'sudo dpkg -r lexora' EXIT
           test -x /usr/bin/lexora-studio
           node .github/scripts/verify-install.mjs /usr/bin/lexora ${{ matrix.cpu }} \
@@ -124,7 +138,7 @@ jobs:
         with:
           retention-days: 7
           name: lexora-linux-${{ matrix.cpu }}
-          path: releases/v0.9.0-preview/*_${{ matrix.arch }}.deb
+          path: releases/v*-preview/*_${{ matrix.arch }}.deb
           if-no-files-found: error
   mac:
     name: macOS · Apple Silicon · test and build universal package
@@ -159,13 +173,13 @@ jobs:
           retention-days: 7
           name: lexora-mac-universal
           path: |
-            releases/v0.9.0-preview/*.pkg
-            releases/v0.9.0-preview/*.dmg
+            releases/v*-preview/*.pkg
+            releases/v*-preview/*.dmg
           if-no-files-found: error
       - name: Verify installed Apple Silicon package
         env:
           LEXORA_RUNNER: ${{ runner.environment }}
-        run: bash .github/scripts/mac-install.sh releases/v0.9.0-preview/Lexora-Studio-macOS-universal.pkg arm64
+        run: bash .github/scripts/mac-install.sh releases/v*-preview/Lexora-Studio-macOS-universal.pkg arm64
   intel:
     name: macOS · Intel · test and install universal package
     needs: mac
@@ -190,3 +204,92 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run desktop:test
+  distribution:
+    name: Verify distribution and dependency advisories
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.24.0
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npm run distribution
+      - run: unzip -t releases/v*-preview/*.vsix
+  prepare:
+    name: Prepare checked preview assets
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [distribution, windows, linux, intel]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.24.0
+      - name: Require the package version and a commit on main
+        run: |
+          test "$GITHUB_REF_NAME" = "v$(node -p 'require("./package.json").version')-preview"
+          git merge-base --is-ancestor HEAD origin/main
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: lexora-*
+          merge-multiple: true
+          path: upload
+      - run: npm ci && npm run distribution
+      - name: Sign optional portable updates
+        env:
+          LEXORA_UPDATE_KEY: ${{ secrets.LEXORA_UPDATE_KEY }}
+        run: |
+          if [ -n "$LEXORA_UPDATE_KEY" ]; then node tools/sign-portable.mjs; fi
+      - name: Verify inventory and generate checksums
+        run: |
+          npm pack --ignore-scripts --pack-destination upload
+          cp releases/"$GITHUB_REF_NAME"/{Lexora.html,*.vsix} upload/
+          if compgen -G 'releases/*/Lexora-auto-*.zip' > /dev/null; then cp releases/*/Lexora-auto-*.zip upload/; fi
+          node tools/checksums.mjs upload
+          (cd upload && sha256sum -c SHA256SUMS.txt)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: checked-preview
+          path: upload/
+          if-no-files-found: error
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: releases/${{ github.ref_name }}/site
+  publish:
+    needs: prepare
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: checked-preview
+          path: upload
+      - run: (cd upload && sha256sum -c SHA256SUMS.txt)
+      - name: Publish the tested preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" upload/* --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --prerelease --title "Lexora $GITHUB_REF_NAME" \
+            --notes "Development preview. Native installers are unsigned. Verify SHA256SUMS.txt before use."
+  pages:
+    needs: publish
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

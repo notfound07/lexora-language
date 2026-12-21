@@ -4,18 +4,28 @@
 
 Lexora is a general-purpose programming language based on controlled natural English, implemented in TypeScript with a custom deterministic lexer, phrase-registry normalizer, recursive-descent parser, static semantic analyzer, and tree-walking AST interpreter.
 
-> **Development preview** [v0.9.0](CHANGELOG.md)\
+> **Development preview** [v0.9.3](CHANGELOG.md)\
 > **File Extension:** `.lex`  
 > **CLI:** `lexora`  
 > **Runtime:** Offline custom interpreter on Node.js (zero runtime dependencies, no `eval`, no JS codegen)
 
 ---
 
+## Try the preview
+
+Start with `lexora repl`, run `lexora debug examples/english-functions.lex --break=4` or print an indented copy with `lexora format examples/ranges.lex`. Build the interactive lessons locally with `npm run site`. Open `releases/v0.9.3-preview/site/index.html`.
+
+See [developer tools and release instructions](docs/preview-093.md) and [published downloads](https://github.com/notfound07/lexora-language/releases). The local preview can be newer than the published builds.
+
 ## Lexora Studio desktop preview
 
 Use the [desktop installation guide](docs/desktop-preview.md) to try the offline editor, the Mac package, Windows setup ZIP or Linux Debian packages. The editor can run and check `.lex` files without a separate Node.js installation. For host operations, start `lexora studio ./my-project` from a terminal. Read the [verification report](docs/release-report.md) before installing.
 
-## Run Lexora v0.9.0
+## Help test the preview
+
+Try opening a sample in Studio, editing it, saving a copy and reopening it. Did the result match what you expected? [Share feedback or report a bug](https://github.com/notfound07/lexora-language/issues/new/choose). Include your version, operating system and the steps you tried. Remove secrets and private project data. Follow the [security policy](SECURITY.md) for private reports.
+
+## Run Lexora v0.9.3
 
 With Node.js 24.18 or later and npm, extract the source ZIP and open the project directory. Build before running an example.
 
@@ -29,7 +39,7 @@ node dist/cli/bin.js run examples/plain-english.lex
 To install the packaged CLI in a project, run these commands from the directory containing the tarball.
 
 ```bash
-npm install ./lexora-0.9.0.tgz
+npm install ./lexora-0.9.3.tgz
 npx lexora version
 ```
 
@@ -143,6 +153,9 @@ lexora run examples/acceptance.lex
 
 | Command | Description |
 | --- | --- |
+| `lexora repl` | Start an interactive session |
+| `lexora debug <file.lex> --break=2` | Pause before line 2 |
+| `lexora format <file.lex>` | Print indented source |
 | `lexora run <file.lex>` | Parse, semantically check, and execute a `.lex` program |
 | `lexora check <file.lex>` | Lex, normalize, parse, and type-check without executing |
 | `lexora studio <folder>` | Start a local project editor |

@@ -12,13 +12,13 @@ const work = mkdtempSync(path.join(out,'windows-'));
 const stage = path.join(work,'Lexora Studio Preview');
 const name = 'Lexora-Studio-Windows.zip';
 const archive = path.join(work,name);
-const release = path.resolve(src,'../../releases/v0.9.0-preview');
+const release = path.resolve(src,'../../releases/v'+LEXORA_VERSION+'-preview');
 mkdirSync(stage);
 
 try {
   for (const file of ['Studio.ico','Lexora.html']) copyFileSync(path.join(out,file),path.join(stage,file));
   for (const file of ['Install Lexora.cmd','Uninstall Lexora.cmd','cli.cmd','lexora.cmd','README.txt']) {
-    const text=readFileSync(path.join(src,file),'utf8').replace(/\r?\n/g,'\r\n');
+    const text=readFileSync(path.join(src,file),'utf8').replace('@VERSION@',LEXORA_VERSION).replace(/\r?\n/g,'\r\n');
     if (file.endsWith('.cmd')) {
       assert.match(text,/^[\x00-\x7f]*$/);
       for (const line of text.replace(/\^\r\n/g,'').split('\r\n')) assert.ok(line.length < 7000, 'Command too long');

@@ -1,4 +1,12 @@
-# Lexora 0.9.0 development preview
+# Lexora 0.9.3 development preview
+
+Local tests on 22 December 2026 passed 336 of 344 Vitest cases. Eight loopback tests failed in the restricted environment. The 47 new cases passed, including the 25 prior example outputs from commit `97f7cae` with the printed version updated. Studio simulated controls, CLI parity, website lessons, registry installation, VS Code worker checks and portable update tests passed. On this ARM64 Mac the median of 30 measured 9,000-item early exits went from 0.565 to 0.287 ms with `node tools/iteration-bench.mjs`. Removing a duplicate array clone avoids one extra snapshot of the list variable. No overall memory claim is implied.
+
+The local Mac package ran all 25 examples in both ARM64 and x86_64 modes on one Apple Silicon machine. The DMG checksum verified. The local Windows ZIP and both Debian payloads were built on macOS. The npm tarball installed offline. The VSIX passed archive and worker checks. These local tests do not cover the native Windows EXEs, Intel hardware or interactive VS Code installation.
+
+See [release requirements](preview-093.md). Fresh hosted Windows, Linux and Mac runs, the live dependency audit, GUI checks and publication remain pending.
+
+# Historical 0.9.0 development preview
 
 **Local verification on 21 December 2026.** The compiler, runtime, CLI, package manager and Studio preview are available for testing. This build is private. No public registry, package publication, signed release or stable tag was created.
 
@@ -62,4 +70,6 @@ Build files live under `releases/v0.9.0-preview` in the working tree. Use the [i
 
 ## Before a stable version
 
-Run the [native acceptance checklist](../CONTRIBUTING.md) and close the [roadmap gates](roadmap.md). The outstanding work includes Windows native builds, actual cross-platform GUI and installation tests, full online dependency review, patched and licensed runtime bundles, signing, notarization and compatibility sign-off. The [preview workflow](../.github/workflows/preview.yml) now includes native installation checks for six targets. The extracted universal macOS package passed the CLI smoke test on Apple Silicon. GitHub Actions run 1, attempt 2 passed on Apple Silicon. Windows x64 and ARM64 passed installation and removal before a module test failed. Intel macOS passed installation verification before the combined npm step failed. Both Linux targets passed the language tests and failed in the combined packaging and CLI check. The Intel npm install timed out. Both Linux packages lacked parent directories required by dpkg. Rebuilt local packages passed strict extraction on an empty directory tree. The Windows test now escapes backslashes in source strings. Hosted verification of these changes remains pending.
+GitHub Actions run 2, attempt 2 passed all seven jobs at `97f7cae` on 22 December 2026. Windows x64 and ARM64, Linux x64 and ARM64, and Apple Silicon and Intel Macs passed automated installation, CLI and removal checks. The run produced four artifacts. These results apply to that commit and its CI builds only.
+
+Complete the [manual acceptance checklist](../CONTRIBUTING.md) and [remaining release checks](roadmap.md), including GUI use, upgrades, recovery, online dependency review, signing and notarization. Retest the final signed installers.
