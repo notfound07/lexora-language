@@ -1,4 +1,5 @@
 const el=id=>document.getElementById(id);
+
 let page=0, job, timer;
 const drafts=lessons.map(row=>row[3]);
 function stop(){

@@ -1,4 +1,5 @@
 // Use a single upload root. A wildcard in the release directory preserves
+
 // the version subdirectory when Actions downloads the artifact into kit/.
 import {copyFileSync, mkdirSync, readFileSync, statSync} from 'node:fs';
 import {join} from 'node:path';

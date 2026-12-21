@@ -1,5 +1,6 @@
 # Command line and debugging
 
+
 Run `lexora help` for usage or `lexora version` to identify the active CLI. In a built source tree, `node dist/cli/bin.js` can replace `lexora`. Quote paths containing spaces in the system terminal.
 
 | Command | Effect |

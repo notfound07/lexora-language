@@ -1,4 +1,5 @@
 export function assets(v){
+
   return [
     ['Windows x64','Lexora-Setup-'+v+'-x64.exe'],
     ['Windows ARM64','Lexora-Setup-'+v+'-arm64.exe'],

@@ -1,5 +1,6 @@
 # Lexora pre-stable development log
 
+
 Target 0.9.3 preview. See [the release procedure](docs/preview-093.md). The following 0.9.0 notes record the earlier baseline. The 1.0.0 release stays closed until the language, tooling, security and installation checks below pass. Each milestone needs tests, examples, compatibility review, release notes and a local checkpoint. The working tree initially contained 69 changed or new paths. Local snapshots are in the separate repository under releases/development-checkpoints because the original Git metadata is read-only.
 
 ## 0.9.1 follow-up · 22 December 2026

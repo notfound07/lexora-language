@@ -1,4 +1,5 @@
 'use strict';
+
 const $ = id => document.getElementById(id);
 const editor = $('code');
 const mac = /Mac/.test(navigator.platform);
