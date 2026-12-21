@@ -178,6 +178,25 @@ export class TypeChecker {
           "Use 'contains' with a list or string."
         );
 
+      case 'has_key':
+        if (!isUnknown(left) && left.kind !== 'dictionary') {
+          throw new LexoraSemanticError(
+            'LEX-SEM-008',
+            `'has key' requires a dictionary on the left side, not ${formatType(left)}.`,
+            span,
+            "Use 'has key' with a dictionary (for example: 'person has key \"name\"')."
+          );
+        }
+        if (!isUnknown(right) && right.kind !== 'string') {
+          throw new LexoraSemanticError(
+            'LEX-SEM-008',
+            `'has key' requires text as the key name, not ${formatType(right)}.`,
+            span,
+            'Provide a text key name (for example: \'person has key "age"\').'
+          );
+        }
+        return TYPE_BOOLEAN;
+
       case 'and':
       case 'or':
         if (
@@ -355,14 +374,31 @@ export class TypeChecker {
   }
 
   public assertLengthTarget(targetType: LexoraType, span: SourceSpan): LexoraType {
-    if (isUnknown(targetType) || targetType.kind === 'list' || targetType.kind === 'string') {
+    if (
+      isUnknown(targetType) ||
+      targetType.kind === 'list' ||
+      targetType.kind === 'string' ||
+      targetType.kind === 'dictionary'
+    ) {
       return TYPE_INTEGER;
     }
     throw new LexoraSemanticError(
       'LEX-SEM-008',
       `Cannot compute length of ${formatType(targetType)}.`,
       span,
-      "'the length of ...' works on lists and text values."
+      "'the length of ...' works on lists, dictionaries, and text values."
+    );
+  }
+
+  public assertKeysTarget(targetType: LexoraType, span: SourceSpan): LexoraType {
+    if (isUnknown(targetType) || targetType.kind === 'dictionary') {
+      return makeListType(TYPE_STRING);
+    }
+    throw new LexoraSemanticError(
+      'LEX-SEM-008',
+      `Cannot get keys of ${formatType(targetType)}.`,
+      span,
+      "'the keys of ...' requires a dictionary value."
     );
   }
 }

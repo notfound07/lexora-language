@@ -1,54 +1,25 @@
-# Lexora Roadmap
+# Lexora development milestones
 
-Lexora is built incrementally so every grammar addition remains deterministic, well-documented, and thoroughly tested.
+| Version | Implemented and tested locally |
+| --- | --- |
+| 0.1.0 | Existing lexer, checked interpreter, short assignments and CLI. Constants reject direct and nested writes. |
+| 0.2.0 | Loops, interpolation, dictionaries, arguments and isolated imports with graph budgets. |
+| 0.3.0 | Match, range direction, custom steps, reversed lists and loop control. |
+| 0.4.0 | Function values, closures, callbacks, composition and remaining parameters. |
+| 0.5.0 | Scoped file operations, CSV, JSON, time, arguments and fixed host command profiles. |
+| 0.6.0 | HTTP jobs and parameterized transactional SQLite through an adapter. |
+| 0.7.0 | Local HTTP applications, middleware, sessions, validation and six example servers. |
+| 0.8.0 | Package CLI, local publishing, remote reads, dependency resolution, locks and offline restore. |
+| 0.9.0 | Interpreter budgets, tracing, profiling, performance changes, editor and package previews. Cross-platform validation remains open. |
 
----
+## Before a stable release
 
-## V0.1 (Current Release)
-- [x] Controlled natural-English grammar with explicit `PhraseRegistry`
-- [x] Core data types: strings, integers, decimals, booleans, `nothing`, and value-typed lists
-- [x] Output (`Say`, `Show`, `Display`, `Print`, `Tell me`)
-- [x] Lexical variable declaration (`Remember`) and assignment (`Set`), plus in-place numeric/list updates (`Add ... to`, `Subtract ... from`, etc.)
-- [x] Conditionals (`If`, `Otherwise if`, `Otherwise`, `End if`)
-- [x] Loops (`Repeat N times`, `For each item in list`, `End repeat`, `End for`)
-- [x] User-defined functions (`Create a function called ...`, `Return`, `Run ... with ...`, `the result of running ...`)
-- [x] Value-semantic lists (create, read, add, retrieve 1-based items, length, contains)
-- [x] Static lexical scope and type analysis
-- [x] Custom tree-walking AST interpreter with configurable loop & recursion limits
-- [x] Explicitly registered offline standard library
-- [x] Cross-platform CLI (`run`, `check`, `version`, `help`)
+1. Build native Windows launchers and installers on x64 and ARM64, and verify fully offline Linux packages on both architectures.
+2. Run clean installation, GUI, terminal, offline use, upgrade, recovery and removal checks on each supported OS and processor, including an actual Intel Mac.
+3. Review runtime patch levels, run a live dependency audit, complete third-party notices and review host and package trust boundaries. Resolve release-blocking findings.
+4. Complete signing, Mac notarization and independent verification of package hashes. Retest the signed artifacts.
+5. Freeze the grammar and compatibility policy, test upgrades from existing projects and gather preview feedback before any stable tag or publication.
 
----
+## Future design work
 
-## V0.2 — Control Flow & Structured Collections (Planned)
-- `While <condition>` / `Repeat until <condition>` loops
-- `Stop loop` (`break`) and `Skip to next` (`continue`)
-- Dictionaries / Maps (`Create a map`, `set key ... in map`, `value for key ...`)
-- Indexed list replacement (`Set item 2 of list to ...`) and item removal (`Remove item 2 from list`)
-- String interpolation (`"Hello, {my name}"`)
-- Interactive REPL (`lexora repl`)
-
----
-
-## V0.3 — Modularity, Records & Error Handling (Planned)
-- Multi-file modules (`Use helpers.lex`)
-- Custom record/object types (`Define a record called Person with ...`)
-- Structured error handling (`Try ... If an error happens ... End try`)
-- Extended offline standard library (date/time formatting, deterministic math extensions)
-
----
-
-## V0.4 — Tooling & Developer Experience (Planned)
-- Formatter (`lexora format`)
-- Language Server Protocol (LSP) for editor diagnostics and autocomplete
-- Sandboxed capability permissions for opt-in file I/O
-
----
-
-## Explicitly Unsupported in V0.1
-- `While` / `Until` loops, `break` / `continue`
-- Dictionaries / maps / custom classes
-- Exception catching (`Try / Catch`)
-- Multi-file imports (`Use` / `Import`)
-- File system I/O, shell execution, and networking
-- Asynchronous / concurrent execution
+Structured exceptions, schema-defined records, a separate interactive REPL, a language server, live breakpoints and an authenticated public registry remain possible extensions. Use the [local package workflow](packages.md) today. No public registry has been deployed.

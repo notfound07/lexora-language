@@ -2,6 +2,7 @@ import * as path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ExitCode, runCli } from '../../src/cli/cli.js';
 import { runText } from '../../src/core/pipeline.js';
+import { LEXORA_VERSION } from '../../src/core/types.js';
 
 const EXAMPLES_DIR = path.resolve(process.cwd(), 'examples');
 
@@ -32,7 +33,7 @@ describe('integration/complete programs', () => {
     expect(res.code).toBe(ExitCode.Success);
     expect(res.out).toEqual([
       'Hello from Lexora',
-      'Current version: 0.1',
+      `Current version: ${LEXORA_VERSION}`,
       'Programming should speak your language.',
       'true',
       'Ready to explore!'

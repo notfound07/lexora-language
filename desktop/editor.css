@@ -1,0 +1,36 @@
+:root{color-scheme:light;--bg:#fff;--panel:#f6f7fa;--ink:#1e2637;--gray:#687284;--edge:#e1e5ed;--faint:#f7f9fc;--hover:#e9edf5;--select:#e4e9ff;--blue:#374bd2;--key:#4a4dd2;--str:#0b785b;--num:#ad4f15;--comment:#778490;--error:#ba3035;--ok:#087757;--line:26px;--mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;--console:29%}
+:root.dark{color-scheme:dark;--bg:#161923;--panel:#1d212f;--ink:#e7eaf3;--gray:#a0a8bd;--edge:#303549;--faint:#1d2230;--hover:#292f44;--select:#303956;--blue:#b4bdff;--key:#aca6ff;--str:#75ddba;--num:#f2b488;--comment:#8996b1;--error:#ff9c9d;--ok:#72debd}
+*{box-sizing:border-box}body{margin:0;display:grid;grid-template-rows:65px minmax(0,1fr) 29px;height:100vh;height:100dvh;background:var(--bg);color:var(--ink);font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow:hidden}
+button,header,nav,.brand,.right,.label,.filebar,.consolebar,footer,strong,.fileicon{display:flex;align-items:center;gap:8px}
+header,aside,.filebar,.consolebar,footer,button{user-select:none;-webkit-user-select:none}
+header{border-bottom:1px solid var(--edge);padding:0 19px;gap:20px}
+.brand{font-size:20px;font-weight:700;letter-spacing:-.8px;gap:5px;min-width:181px}.brand svg{margin-right:6px}.brand span{color:var(--gray);font-weight:400}
+nav{border-left:1px solid var(--edge);padding-left:17px;gap:3px}.right{margin-left:auto}button{border:1px solid transparent;border-radius:7px;background:none;font:inherit;font-weight:500;color:inherit;padding:8px 11px;cursor:pointer;white-space:nowrap;justify-content:center}
+button svg,span svg,strong svg{width:16px;height:16px;flex:none}button:hover{background:var(--hover)}button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+button.primary{color:#fff;background:#4356ed;min-width:88px;font-weight:600}button.primary:hover{background:#3343d1}kbd{font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--panel);border:1px solid var(--edge);padding:3px 6px;border-radius:4px}
+#run{min-width:101px;padding:7px 12px}#run kbd{background:#ffffff20;border:0;color:#fff}#check{border-color:var(--edge)}#check svg{color:var(--ok)}#stop{background:var(--error);color:white}button:disabled{opacity:.45;cursor:default}
+main{display:grid;grid-template-columns:218px minmax(0,1fr);min-height:0}
+aside{display:flex;flex-direction:column;background:var(--panel);border-right:1px solid var(--edge);padding:10px 12px;overflow:auto;gap:3px}
+aside button{width:100%;justify-content:start;text-align:left;gap:10px;padding:8px 10px;font-size:13px;font-weight:450;min-height:35px}aside button span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}aside svg{color:var(--gray)}
+.label{margin:13px 0 4px;padding:0 10px;font-size:10.5px;letter-spacing:1.1px;text-transform:uppercase;color:var(--gray);font-weight:670;height:26px}.label button{width:auto;margin-left:auto;min-height:0;padding:5px}
+#files{overflow:auto;max-height:29%;min-height:36px}#files button{font-weight:550}.selected{background:var(--select);color:var(--blue)}.selected svg,.fileicon{color:var(--blue)}.spacer{flex:1;min-height:10px}#theme,#help{color:var(--gray)}
+#workspace{display:grid;grid-template-rows:46px minmax(0,1fr) 6px minmax(90px,var(--console));min-height:0;min-width:0}
+.filebar,.consolebar{border-bottom:1px solid var(--edge);padding:0 19px;gap:10px;font-size:13px}
+#filename{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}strong{font-weight:610}
+#dirty,#result{font-size:12px;color:var(--gray)}.filebar button,.consolebar button{color:var(--gray);padding:6px 8px;font-size:12px}
+#editor{position:relative;min-height:0;overflow:hidden;--left:68px}
+#code,#gutter,#highlight{font:15px/var(--line) var(--mono);font-variant-ligatures:none;tab-size:4;letter-spacing:0;border:0;margin:0;position:absolute;white-space:pre;padding:16px 16px 60px 0;outline:0}
+#code,#highlight{left:var(--left);top:0;bottom:0;right:0;width:calc(100% - var(--left));height:100%;overflow:auto}
+#code{resize:none;caret-color:var(--ink);-webkit-text-fill-color:transparent;color:transparent;background:transparent}
+#code::selection{background:#748cfa55}#gutter,#highlight{pointer-events:none;overflow:hidden}
+#gutter{width:var(--left);text-align:right;color:var(--comment);padding-right:22px;height:100%;font-size:13px}
+#activeLine{position:absolute;left:0;right:0;height:var(--line);background:var(--faint)}.kw{color:var(--key)}.str{color:var(--str)}.num{color:var(--num)}.comment{color:var(--comment)}
+#split{cursor:row-resize;background:linear-gradient(transparent 2px,var(--edge) 2px,var(--edge) 3px,transparent 3px);touch-action:none}#split:hover{background:var(--select)}
+#console{display:grid;grid-template-rows:40px minmax(0,1fr);min-width:0;min-height:0}.consolebar{border:0}#result.good{color:var(--ok)}#result.bad,#output.bad{color:var(--error)}
+#log{padding:6px 20px 16px;overflow:auto;user-select:text}#output{font:14px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;margin:0}#goto{color:var(--blue);margin-top:8px;border:1px solid var(--edge);font-size:13px}
+footer{font-size:11.5px;border-top:1px solid var(--edge);padding:0 16px;color:var(--gray);background:var(--panel)}footer .right{gap:20px}#state{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}footer .right span{white-space:nowrap}
+dialog{padding:24px 26px;border:1px solid var(--edge);border-radius:14px;background:var(--bg);color:var(--ink);box-shadow:0 16px 60px #10182822;min-width:min(355px,92vw)}dialog::backdrop{background:#0b143845}dialog h2{font-size:18px;margin:0}dialog dl{display:grid;grid-template-columns:1fr auto;line-height:32px}dialog button{margin-left:auto}
+[hidden]{display:none!important}
+@media(max-width:830px){main{grid-template-columns:180px minmax(0,1fr)}aside{padding-left:5px;padding-right:5px}header{gap:9px;padding:0 10px}.brand{min-width:153px;font-size:17px}header button{padding:7px}nav{padding-left:7px}#run kbd{display:none}#run{min-width:72px}}
+@media(max-width:680px){aside,.brand span,nav button svg,#check svg{display:none}main{grid-template-columns:minmax(0,1fr)}.brand{min-width:0}#editor{--left:48px}#gutter{padding-right:13px}}
+@media(max-width:515px){.brand{font-size:0}.brand svg{margin:0}nav{border:0;padding:0}header{gap:0;padding:0 6px}header button{font-size:12px;padding:6px 4px}#run{min-width:50px}.right{gap:3px}#code,#highlight{font-size:13px}}

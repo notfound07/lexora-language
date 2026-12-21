@@ -180,9 +180,100 @@ describe('ast & parser', () => {
     }
 
     try {
-      parseProgram('Say "hello":');
+      parseProgram('Say "hello": "world"');
+      expect.fail('Expected an unexpected colon error');
     } catch (err) {
       expect((err as LexoraSyntaxError).code).toBe('LEX-SYN-011');
     }
+  });
+
+  it('parses optional parameter defaults and named/mixed call arguments cleanly', () => {
+    const program = parseProgram(
+      [
+        'Define function greet with name, greeting = "Hello", mark = "!"',
+        '    Return greeting',
+        'End',
+        'Run greet with "Rahul", mark: "?"',
+        'Say run greet with greeting: "Hi", name: "Ada"'
+      ].join('\n')
+    );
+
+    expect(program.statements[0]).toMatchObject({
+      kind: 'FunctionDeclaration',
+      name: 'greet',
+      params: [
+        { name: 'name' },
+        { name: 'greeting', defaultValue: { kind: 'StringLiteral', value: 'Hello' } },
+        { name: 'mark', defaultValue: { kind: 'StringLiteral', value: '!' } }
+      ]
+    });
+
+    expect(program.statements[1]).toMatchObject({
+      kind: 'CallStatement',
+      callee: 'greet',
+      args: [
+        { value: { kind: 'StringLiteral', value: 'Rahul' } },
+        { name: 'mark', value: { kind: 'StringLiteral', value: '?' } }
+      ]
+    });
+
+    expect(program.statements[2]).toMatchObject({
+      kind: 'OutputStatement',
+      expression: {
+        kind: 'CallExpr',
+        callee: 'greet',
+        args: [
+          { name: 'greeting', value: { kind: 'StringLiteral', value: 'Hi' } },
+          { name: 'name', value: { kind: 'StringLiteral', value: 'Ada' } }
+        ]
+      }
+    });
+  });
+
+  it('parses Import statements, qualified module calls, and malformed import syntax errors', () => {
+    const program = parseProgram(
+      [
+        'Import math from "math.lex"',
+        'Import text tools from "./utils/text-tools.lex"',
+        'Run math\'s ping',
+        'Say run text tools\'s make badge with "Hello"'
+      ].join('\n')
+    );
+
+    expect(program.statements[0]).toMatchObject({
+      kind: 'ImportStatement',
+      alias: 'math',
+      modulePath: 'math.lex'
+    });
+    expect(program.statements[1]).toMatchObject({
+      kind: 'ImportStatement',
+      alias: 'text tools',
+      modulePath: './utils/text-tools.lex'
+    });
+    expect(program.statements[2]).toMatchObject({
+      kind: 'CallStatement',
+      moduleAlias: 'math',
+      callee: 'ping',
+      args: []
+    });
+    expect(program.statements[3]).toMatchObject({
+      kind: 'OutputStatement',
+      expression: {
+        kind: 'CallExpr',
+        moduleAlias: 'text tools',
+        callee: 'make badge',
+        args: [{ value: { kind: 'StringLiteral', value: 'Hello' } }]
+      }
+    });
+
+    expect(() => parseProgram('Import')).toThrowError(LexoraSyntaxError);
+    expect(() => parseProgram('Import math "math.lex"')).toThrowError(LexoraSyntaxError);
+    expect(() => parseProgram('Import math from')).toThrowError(LexoraSyntaxError);
+    expect(() => parseProgram('Import math from math.lex')).toThrowError(LexoraSyntaxError);
+    expect(() => parseProgram('Import math from "${dir}/math.lex"')).toThrowError(LexoraSyntaxError);
+    expect(() => parseProgram('Import math from "math.lex" extra')).toThrowError(LexoraSyntaxError);
+    expect(() => parseProgram('Run a\'s b\'s c')).toThrowError(LexoraSyntaxError);
+    expect(() => parseProgram('Say run math\'s')).toThrowError(LexoraSyntaxError);
+    expect(() => parseProgram('Say run a\'s b\'s c')).toThrowError(LexoraSyntaxError);
   });
 });

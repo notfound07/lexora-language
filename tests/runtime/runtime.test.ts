@@ -9,6 +9,7 @@ import {
   formatValue,
   makeBoolean,
   makeDecimal,
+  makeDictionary,
   makeInteger,
   makeList,
   makeString,
@@ -88,5 +89,49 @@ describe('runtime/values & Environment & OperationRegistry', () => {
         execute: () => NOTHING_VALUE
       })
     ).toThrow();
+  });
+
+  it('deep-clones, structurally compares, and formats dictionaries safely', () => {
+    const original = makeDictionary([
+      ['name', makeString('Rahul')],
+      [
+        'meta',
+        makeDictionary([
+          ['tags', makeList([makeString('a')])],
+          ['nested-key', makeInteger(1)]
+        ])
+      ]
+    ]);
+    const copy = cloneValue(original);
+    expect(valuesEqual(original, copy)).toBe(true);
+
+    const reordered = makeDictionary([
+      [
+        'meta',
+        makeDictionary([
+          ['nested-key', makeInteger(1)],
+          ['tags', makeList([makeString('a')])]
+        ])
+      ],
+      ['name', makeString('Rahul')]
+    ]);
+    expect(valuesEqual(original, reordered)).toBe(true);
+
+    if (copy.kind === 'dictionary') {
+      const meta = copy.entries.get('meta');
+      if (meta?.kind === 'dictionary') {
+        meta.entries.set('extra', makeBoolean(true));
+        const tags = meta.entries.get('tags');
+        if (tags?.kind === 'list') {
+          tags.elements.push(makeString('b'));
+        }
+      }
+    }
+
+    expect(valuesEqual(original, copy)).toBe(false);
+    expect(formatValue(original)).toBe(
+      '{name: "Rahul", meta: {tags: ["a"], "nested-key": 1}}'
+    );
+    expect(formatValue(makeDictionary([]))).toBe('{}');
   });
 });

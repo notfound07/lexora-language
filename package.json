@@ -1,6 +1,6 @@
 {
   "name": "lexora",
-  "version": "0.1.0",
+  "version": "0.9.0",
   "description": "Lexora — Programming should speak your language. A deterministic natural-English programming language and custom interpreter.",
   "license": "MIT",
   "type": "module",
@@ -13,14 +13,29 @@
     "dist",
     "examples",
     "docs",
+    "projects",
+    "SECURITY.md",
+    "CONTRIBUTING.md",
+    "CHANGELOG.md",
+    "ROADMAP.md",
+    "DEVELOPMENT.md",
+    "tools/bench.mjs",
     "README.md"
   ],
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && node desktop/build.mjs",
+    "prepack": "npm run build",
     "typecheck": "tsc --noEmit",
+    "pretest": "npm run build",
     "test": "vitest run",
     "test:watch": "vitest",
-    "clean": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\""
+    "clean": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\"",
+    "bench": "npm run build && node tools/bench.mjs",
+    "desktop:build": "node desktop/build.mjs",
+    "desktop:test": "npm run build && node desktop/verify.mjs && node desktop/editor.test.mjs && node desktop/verify-host.mjs",
+    "desktop:mac": "npm run desktop:test && bash desktop/mac/package.sh",
+    "desktop:linux": "npm run desktop:test && node desktop/host.mjs && python3 desktop/linux/package.py",
+    "desktop:windows": "npm run desktop:test && node desktop/windows/package.mjs"
   },
   "engines": {
     "node": ">=20.0.0"
@@ -28,6 +43,7 @@
   "devDependencies": {
     "@types/node": "^22.10.0",
     "typescript": "^5.7.2",
-    "vitest": "^3.0.0"
+    "vitest": "^3.0.0",
+    "esbuild": "0.28.2"
   }
 }

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; worker-src blob:; child-src blob:; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Lexora Studio</title>
+<style>/*THEME*/</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#4356ed"/><path d="M8 7h5v13h12l-4 5H8z" fill="white"/><path d="M16 16l6-9h5l-6 9z" fill="#a7facf"/></svg>Lexora <span>Studio</span></div>
+  <nav>
+    <button id="new" data-icon="plus">New</button>
+    <button id="open" data-icon="folder">Open</button>
+    <button id="save" data-icon="save">Save</button>
+  </nav>
+  <div class="right">
+    <button id="check" data-icon="check">Check</button>
+    <button id="run" class="primary" data-icon="play">Run <kbd></kbd></button>
+    <button id="stop" hidden data-icon="stop">Stop</button>
+  </div>
+</header>
+<main>
+ <aside>
+  <div class="label">Workspace <button id="folder" title="Open a project folder" aria-label="Open a project folder" data-icon="folder"></button></div>
+  <div id="files"></div>
+  <div class="label">Examples</div><div id="samples"></div>
+  <div class="spacer"></div>
+  <button id="packages" data-icon="folder">Packages</button>
+  <button id="settings" data-icon="keys">Settings</button>
+  <button id="theme" data-icon="moon">Dark theme</button>
+  <button id="help" data-icon="keys">Keyboard shortcuts</button>
+ </aside>
+ <section id="workspace">
+  <div class="filebar">
+    <div id="tabs" role="tablist" aria-label="Open documents"></div>
+    <span id="filename" hidden></span><span id="dirty" hidden>Edited</span>
+    <div class="right">
+      <button id="find" title="Find and replace">Find</button>
+      <button id="format" title="Indent blocks">Format</button>
+      <button id="complete" title="Suggest code (Ctrl+Space)">Suggest</button>
+      <button id="saveas" title="Save a copy with a different name">Save As</button>
+    </div>
+  </div>
+  <div id="editor">
+   <div id="activeLine"></div><div id="diagnostic" hidden></div>
+   <div id="searchbar" hidden>
+    <input id="search" aria-label="Find" placeholder="Find text">
+    <input id="replacement" aria-label="Replace" placeholder="Replace with">
+    <button id="next">Next</button><button id="replace">Replace all</button>
+    <button id="hideSearch" aria-label="Close search">×</button>
+   </div>
+   <div id="suggestions" hidden></div>
+   <pre id="gutter" aria-hidden="true"></pre>
+   <pre id="highlight" aria-hidden="true"></pre>
+   <textarea id="code" aria-label="Lexora source code" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" wrap="off"></textarea>
+  </div>
+  <div id="split" role="separator" aria-label="Drag to resize the output panel"></div>
+  <section id="console">
+   <div class="consolebar">
+    <strong data-icon="terminal">Output</strong><span id="result" role="status"></span>
+    <div class="right">
+    <button id="prevStep" hidden aria-label="Previous trace event">←</button><button id="nextStep" hidden>Step →</button>
+    <button id="debug">Trace</button><button id="terminal" data-icon="terminal">Terminal</button>
+    <button id="copy" title="Copy output" aria-label="Copy output" data-icon="copy"></button><button id="clear" data-icon="clear">Clear</button></div>
+   </div>
+   <div id="log" aria-live="polite"><pre id="output"></pre><button id="goto" hidden></button></div>
+   <form id="commandbar" hidden><span>lexora</span><input id="command" placeholder="Type help to see commands" aria-label="Lexora command" autocomplete="off" spellcheck="false"><button>Enter</button></form>
+  </section>
+ </section>
+</main>
+<footer><span id="state">Ready</span><div class="right"><span id="position"></span><span>UTF-8</span><span id="version"></span></div></footer>
+<input id="openFile" type="file" accept=".lex" hidden><input type="file" id="openFolder" webkitdirectory multiple hidden>
+<dialog id="preferences">
+ <h2>Editor settings</h2>
+ <label>Font size <select id="font"><option>13</option><option selected>15</option><option>17</option><option>19</option></select></label>
+ <label>Indent spaces <select id="spaces"><option>2</option><option selected>4</option></select></label>
+ <label>Time limit in seconds <select id="duration"><option>5</option><option selected>10</option><option>20</option></select></label>
+ <label><input type="checkbox" id="autosave"> Auto-save writable files after 1 second</label>
+ <form method="dialog"><button class="primary">Done</button></form>
+</dialog>
+<dialog id="shortcuts">
+ <h2>Keyboard shortcuts</h2><dl id="keys"></dl><form method="dialog"><button class="primary">Done</button></form>
+</dialog>
+<script>/*DATA*/</script>
+<script>/*APP*/</script>
+</body></html>

@@ -59,13 +59,13 @@ describe('semantic/SemanticAnalyzer', () => {
           'If true',
           '    Remember secret as 42',
           'End if',
-          'Say secret'
+          'Say (secret)'
         ].join('\n')
       )
     ).toThrowError(LexoraSemanticError);
 
     try {
-      analyzeProgram('If true\nRemember secret as 42\nEnd if\nSay secret');
+      analyzeProgram('If true\nRemember secret as 42\nEnd if\nSay (secret)');
     } catch (err) {
       expect((err as LexoraSemanticError).code).toBe('LEX-SEM-001');
     }

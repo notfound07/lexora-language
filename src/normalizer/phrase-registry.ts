@@ -1,7 +1,9 @@
 export type StatementIntent =
   | 'OUTPUT'
+  | 'CONSTANT'
   | 'DECLARE_VAR'
   | 'DECLARE_VAR_LET'
+  | 'SHORT_BINDING'
   | 'ASSIGN_VAR'
   | 'ADD_TO'
   | 'APPEND_TO'
@@ -10,6 +12,7 @@ export type StatementIntent =
   | 'DECREASE_BY'
   | 'MULTIPLY_BY'
   | 'DIVIDE_BY'
+  | 'MATCH' | 'WHEN' | 'END_MATCH' | 'FOR_RANGE'
   | 'IF_START'
   | 'ELSE_IF'
   | 'ELSE'
@@ -18,8 +21,16 @@ export type StatementIntent =
   | 'END_REPEAT'
   | 'FOR_EACH_START'
   | 'END_FOR'
+  | 'WHILE_START'
+  | 'END_WHILE'
+  | 'UNTIL_START'
+  | 'END_UNTIL'
   | 'FUNC_DECL'
+  | 'IMPORT'
   | 'END_FUNC'
+  | 'END_BLOCK'
+  | 'BREAK'
+  | 'CONTINUE'
   | 'CALL_STMT'
   | 'RETURN';
 
@@ -31,6 +42,7 @@ export type ExpressionPhraseKind =
   | 'OP_LT'
   | 'OP_EQ'
   | 'OP_CONTAINS'
+  | 'OP_HAS_KEY'
   | 'OP_PLUS'
   | 'OP_MINUS'
   | 'OP_MUL'
@@ -44,10 +56,12 @@ export type ExpressionPhraseKind =
   | 'BOOL_FALSE'
   | 'NOTHING'
   | 'EMPTY_LIST'
+  | 'EMPTY_DICT'
   | 'LIST_OF'
   | 'FIRST_ITEM'
   | 'LAST_ITEM'
   | 'LENGTH_OF'
+  | 'KEYS_OF'
   | 'CALL_EXPR'
   | 'AS_TEXT'
   | 'AS_INTEGER'
@@ -55,7 +69,7 @@ export type ExpressionPhraseKind =
 
 export interface StatementPhrasePattern {
   readonly words: readonly string[];
-  readonly intent: StatementIntent;
+  readonly intent: Exclude<StatementIntent, 'SHORT_BINDING'>;
   readonly isBlockHeader: boolean;
   readonly isBlockCloser: boolean;
   readonly canonical: string;
@@ -106,13 +120,18 @@ export const RESERVED_KEYWORDS: ReadonlySet<string> = new Set([
   'repeat',
   'for',
   'each',
+  'while',
+  'until',
+  'break',
+  'continue',
+  'import',
   'return',
   'run',
   'call'
 ]);
 
 /**
- * Explicit registry of all controlled-English phrase patterns supported in Lexora V0.1,
+ * Explicit registry of controlled-English phrase patterns supported in Lexora,
  * sorted longest-first for deterministic longest-prefix matching.
  */
 export class PhraseRegistry {
@@ -122,6 +141,11 @@ export class PhraseRegistry {
 
   constructor() {
     const rawStatements: StatementPhrasePattern[] = [
+      { words: ['constant'], intent: 'CONSTANT', isBlockHeader: false, isBlockCloser: false, canonical: 'constant' },
+      { words: ["match"], intent: 'MATCH', isBlockHeader: true, isBlockCloser: false, canonical: 'match' },
+      { words: ["when"], intent: 'WHEN', isBlockHeader: true, isBlockCloser: true, canonical: 'when' },
+      { words: ["end","match"], intent: 'END_MATCH', isBlockHeader: false, isBlockCloser: true, canonical: 'end match' },
+      { words: ["for"], intent: 'FOR_RANGE', isBlockHeader: true, isBlockCloser: false, canonical: 'for' },
       // Output
       { words: ['tell', 'me'], intent: 'OUTPUT', isBlockHeader: false, isBlockCloser: false, canonical: 'say' },
       { words: ['say'], intent: 'OUTPUT', isBlockHeader: false, isBlockCloser: false, canonical: 'say' },
@@ -153,6 +177,34 @@ export class PhraseRegistry {
       },
       {
         words: ['define', 'function', 'called'],
+        intent: 'FUNC_DECL',
+        isBlockHeader: true,
+        isBlockCloser: false,
+        canonical: 'create a function called'
+      },
+      {
+        words: ['create', 'a', 'function'],
+        intent: 'FUNC_DECL',
+        isBlockHeader: true,
+        isBlockCloser: false,
+        canonical: 'create a function called'
+      },
+      {
+        words: ['create', 'function'],
+        intent: 'FUNC_DECL',
+        isBlockHeader: true,
+        isBlockCloser: false,
+        canonical: 'create a function called'
+      },
+      {
+        words: ['define', 'a', 'function'],
+        intent: 'FUNC_DECL',
+        isBlockHeader: true,
+        isBlockCloser: false,
+        canonical: 'create a function called'
+      },
+      {
+        words: ['define', 'function'],
         intent: 'FUNC_DECL',
         isBlockHeader: true,
         isBlockCloser: false,
@@ -193,9 +245,19 @@ export class PhraseRegistry {
       { words: ['for', 'each'], intent: 'FOR_EACH_START', isBlockHeader: true, isBlockCloser: false, canonical: 'for each' },
       { words: ['end', 'for', 'each'], intent: 'END_FOR', isBlockHeader: false, isBlockCloser: true, canonical: 'end for' },
       { words: ['end', 'for'], intent: 'END_FOR', isBlockHeader: false, isBlockCloser: true, canonical: 'end for' },
+      { words: ['while'], intent: 'WHILE_START', isBlockHeader: true, isBlockCloser: false, canonical: 'while' },
+      { words: ['end', 'while'], intent: 'END_WHILE', isBlockHeader: false, isBlockCloser: true, canonical: 'end while' },
+      { words: ['until'], intent: 'UNTIL_START', isBlockHeader: true, isBlockCloser: false, canonical: 'until' },
+      { words: ['end', 'until'], intent: 'END_UNTIL', isBlockHeader: false, isBlockCloser: true, canonical: 'end until' },
 
-      // Function end, calls, return
+      // Loop control, function end, generic block end, calls, return
+      { words: ['stop', 'loop'], intent: 'BREAK', isBlockHeader: false, isBlockCloser: false, canonical: 'break' },
+      { words: ['break'], intent: 'BREAK', isBlockHeader: false, isBlockCloser: false, canonical: 'break' },
+      { words: ['skip', 'to', 'next'], intent: 'CONTINUE', isBlockHeader: false, isBlockCloser: false, canonical: 'continue' },
+      { words: ['continue'], intent: 'CONTINUE', isBlockHeader: false, isBlockCloser: false, canonical: 'continue' },
       { words: ['end', 'function'], intent: 'END_FUNC', isBlockHeader: false, isBlockCloser: true, canonical: 'end function' },
+      { words: ['end'], intent: 'END_BLOCK', isBlockHeader: false, isBlockCloser: true, canonical: 'end' },
+      { words: ['import'], intent: 'IMPORT', isBlockHeader: false, isBlockCloser: false, canonical: 'import' },
       { words: ['run'], intent: 'CALL_STMT', isBlockHeader: false, isBlockCloser: false, canonical: 'run' },
       { words: ['call'], intent: 'CALL_STMT', isBlockHeader: false, isBlockCloser: false, canonical: 'run' },
       { words: ['give', 'back'], intent: 'RETURN', isBlockHeader: false, isBlockCloser: false, canonical: 'return' },
@@ -218,6 +280,9 @@ export class PhraseRegistry {
       { words: ['is', 'not'], kind: 'OP_NEQ', canonical: '!=' },
       { words: ['equals'], kind: 'OP_EQ', canonical: '==' },
       { words: ['is'], kind: 'OP_EQ', canonical: '==' },
+      { words: ['contains', 'key'], kind: 'OP_HAS_KEY', canonical: 'has key' },
+      { words: ['has', 'property'], kind: 'OP_HAS_KEY', canonical: 'has key' },
+      { words: ['has', 'key'], kind: 'OP_HAS_KEY', canonical: 'has key' },
       { words: ['contains'], kind: 'OP_CONTAINS', canonical: 'contains' },
 
       // Arithmetic & concatenation
@@ -246,6 +311,12 @@ export class PhraseRegistry {
       { words: ['an', 'empty', 'list'], kind: 'EMPTY_LIST', canonical: 'an empty list' },
       { words: ['a', 'new', 'list'], kind: 'EMPTY_LIST', canonical: 'an empty list' },
       { words: ['empty', 'list'], kind: 'EMPTY_LIST', canonical: 'an empty list' },
+      { words: ['an', 'empty', 'dictionary'], kind: 'EMPTY_DICT', canonical: 'an empty dictionary' },
+      { words: ['an', 'empty', 'map'], kind: 'EMPTY_DICT', canonical: 'an empty dictionary' },
+      { words: ['a', 'new', 'dictionary'], kind: 'EMPTY_DICT', canonical: 'an empty dictionary' },
+      { words: ['empty', 'dictionary'], kind: 'EMPTY_DICT', canonical: 'an empty dictionary' },
+      { words: ['the', 'keys', 'of'], kind: 'KEYS_OF', canonical: 'the keys of' },
+      { words: ['keys', 'of'], kind: 'KEYS_OF', canonical: 'the keys of' },
       { words: ['a', 'list', 'of'], kind: 'LIST_OF', canonical: 'a list of' },
       { words: ['list', 'of'], kind: 'LIST_OF', canonical: 'a list of' },
 
@@ -291,39 +362,19 @@ export class PhraseRegistry {
 
     this.unsupportedHints = [
       {
-        words: ['while'],
-        message: "'While' loops are not supported in Lexora V0.1.",
-        suggestion: "Use 'Repeat <N> times' or 'For each <item> in <list>' in V0.1 ('While' is planned for V0.2)."
-      },
-      {
-        words: ['until'],
-        message: "'Until' loops are not supported in Lexora V0.1.",
-        suggestion: "Use 'Repeat <N> times' or 'For each <item> in <list>' in V0.1."
-      },
-      {
-        words: ['break'],
-        message: "'break' is not supported in Lexora V0.1.",
-        suggestion: "Loop exit statements are planned for V0.2; use an 'If' condition to guard remaining work."
-      },
-      {
-        words: ['continue'],
-        message: "'continue' is not supported in Lexora V0.1.",
-        suggestion: "Loop skip statements are planned for V0.2; use an 'If' condition inside the loop."
+        words: ['switch'],
+        message: "'Switch' statements are not supported in Lexora.",
+        suggestion: "Use 'Match ... When ... Otherwise ... End match' or an 'If' chain."
       },
       {
         words: ['try'],
-        message: "'Try' error handling blocks are not supported in Lexora V0.1.",
-        suggestion: "'Try' blocks are planned for V0.3."
-      },
-      {
-        words: ['import'],
-        message: "'import' is not supported in Lexora V0.1.",
-        suggestion: 'Multi-file modules are planned for V0.3.'
+        message: "'Try' error handling blocks are not supported in Lexora.",
+        suggestion: "Validate inputs first with 'If' or 'Match' (available since V0.3)."
       },
       {
         words: ['use'],
-        message: "'Use' module imports are not supported in Lexora V0.1.",
-        suggestion: 'Multi-file modules are planned for V0.3.'
+        message: "Start module imports with 'Import'.",
+        suggestion: 'Write \'Import <alias> from "<relative-path>.lex"\'.'
       },
       {
         words: ['var'],
@@ -349,31 +400,6 @@ export class PhraseRegistry {
         words: ['for'],
         message: "Incomplete or unsupported 'For' loop phrasing.",
         suggestion: "Write 'For each <item> in <list>'."
-      },
-      {
-        words: ['create', 'a', 'function'],
-        message: "Missing 'called <name>' in function declaration.",
-        suggestion: "Write 'Create a function called <name>' or 'Create a function called <name> that accepts <param>'."
-      },
-      {
-        words: ['create', 'function'],
-        message: "Missing 'called <name>' in function declaration.",
-        suggestion: "Write 'Create a function called <name>'."
-      },
-      {
-        words: ['define', 'a', 'function'],
-        message: "Missing 'called <name>' in function declaration.",
-        suggestion: "Write 'Define a function called <name>'."
-      },
-      {
-        words: ['define', 'function'],
-        message: "Missing 'called <name>' in function declaration.",
-        suggestion: "Write 'Define function called <name>'."
-      },
-      {
-        words: ['end'],
-        message: "Incomplete 'End' statement.",
-        suggestion: "Specify which block to close: 'End if', 'End repeat', 'End for', or 'End function'."
       }
     ].sort((a, b) => b.words.length - a.words.length);
   }

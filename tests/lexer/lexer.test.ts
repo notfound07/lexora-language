@@ -82,4 +82,65 @@ describe('lexer/Lexer', () => {
       expect((err as LexoraSyntaxError).code).toBe('LEX-SYN-003');
     }
   });
+
+  it('tokenizes interpolated strings with exact spans and leaves escaped \\${ and { } as literals', () => {
+    const literal = lexer.tokenize(
+      createSourceFromText('Say "Literal {ok} and \\${kept}"', 'lit.lex')
+    );
+    const litTok = literal[0]!.tokens[1]!;
+    expect(litTok.interpolationParts).toBeUndefined();
+    expect(litTok.stringValue).toBe('Literal {ok} and ${kept}');
+
+    const interp = lexer.tokenize(
+      createSourceFromText('Say "Hi ${score + 5}!"', 'interp.lex')
+    );
+    const tok = interp[0]!.tokens[1]!;
+    expect(tok.stringValue).toBeUndefined();
+    expect(tok.interpolationParts).toHaveLength(3);
+    expect(tok.interpolationParts![0]).toMatchObject({ kind: 'text', value: 'Hi ' });
+    expect(tok.interpolationParts![1]!.kind).toBe('expr');
+    if (tok.interpolationParts![1]!.kind === 'expr') {
+      expect(tok.interpolationParts![1]!.tokens.map((t) => [t.kind, t.span.start.column])).toEqual([
+        ['WORD', 11],
+        ['PLUS', 17],
+        ['INTEGER', 19]
+      ]);
+    }
+    expect(tok.interpolationParts![2]).toMatchObject({ kind: 'text', value: '!' });
+  });
+
+  it("distinguishes possessive 's tokens after words from single-quoted strings", () => {
+    const possessive = lexer.tokenize(
+      createSourceFromText("Say person's address's city", 'poss.lex')
+    );
+    expect(possessive[0]!.tokens.map((t) => [t.kind, t.lexeme])).toEqual([
+      ['WORD', 'Say'],
+      ['WORD', 'person'],
+      ['POSSESSIVE_S', "'s"],
+      ['WORD', 'address'],
+      ['POSSESSIVE_S', "'s"],
+      ['WORD', 'city']
+    ]);
+
+    const quoted = lexer.tokenize(createSourceFromText("Say 'single\\'s text'", 'str.lex'));
+    expect(quoted[0]!.tokens.map((t) => t.kind)).toEqual(['WORD', 'STRING']);
+    expect(quoted[0]!.tokens[1]!.stringValue).toBe("single's text");
+
+    const interpPossessive = lexer.tokenize(
+      createSourceFromText('Say "City: ${person\'s address\'s city}"', 'interp-poss.lex')
+    );
+    const interpTok = interpPossessive[0]!.tokens[1]!;
+    expect(interpTok.interpolationParts).toHaveLength(2);
+    const exprPart = interpTok.interpolationParts![1]!;
+    expect(exprPart.kind).toBe('expr');
+    if (exprPart.kind === 'expr') {
+      expect(exprPart.tokens.map((t) => t.kind)).toEqual([
+        'WORD',
+        'POSSESSIVE_S',
+        'WORD',
+        'POSSESSIVE_S',
+        'WORD'
+      ]);
+    }
+  });
 });

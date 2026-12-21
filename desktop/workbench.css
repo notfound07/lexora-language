@@ -1,0 +1,26 @@
+#tabs,#tabs>div,#searchbar,#commandbar{display:flex;align-items:center}
+#tabs{min-width:0;overflow:auto;gap:3px;scrollbar-width:thin}
+#tabs>div{flex-shrink:0;border-radius:6px;background:var(--panel)}
+#tabs>div.open{background:var(--select)}
+#tabs .open button{color:var(--blue)}
+#tabs button:first-child{display:block;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+#tabs button+button{padding-inline:4px;margin-right:3px}
+.filebar{padding:0 11px}.filebar .right,.consolebar .right{gap:1px}
+#editor #diagnostic{position:absolute;left:0;right:0;height:var(--line);background:#e8514b17;border-left:3px solid var(--error)}
+#code,#highlight{font-size:var(--font,15px)}
+#commandbar{margin:0;border-top:1px solid var(--edge);padding:7px 15px;gap:8px;font:13px var(--mono);color:var(--blue)}
+#commandbar input{flex:1;border:0;min-width:0;font:inherit;background:var(--panel)}
+#commandbar button{padding:3px 9px}#console{grid-template-rows:40px minmax(0,1fr) auto}
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--edge);border-radius:5px;padding:6px 9px;accent-color:var(--blue)}
+#searchbar,#suggestions{position:absolute;top:7px;right:13px;padding:8px;gap:5px;z-index:3;font-size:13px;border:1px solid var(--edge);border-radius:9px;background:var(--bg);box-shadow:0 6px 20px #141f4316}
+#searchbar{max-width:96%;flex-wrap:wrap;justify-content:flex-end}
+#searchbar input{width:123px}
+#suggestions{max-height:76%;overflow:auto;min-width:210px}
+#suggestions button{justify-content:start;width:100%;color:var(--key);font-family:var(--mono)}
+#preferences label{margin:17px 0;display:flex;align-items:center;gap:12px}
+#preferences select{margin-left:auto}
+#preferences h2{margin-bottom:15px}
+#result{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+@media(max-width:890px){.filebar .right button,.consolebar .right button{padding:5px;font-size:12px}#dirty{display:none}.consolebar{padding:0 8px}}
+@media(max-width:570px){#complete,#format,#copy{display:none}.filebar .right,.consolebar .right{gap:0}#result{max-width:70px}.consolebar{gap:3px}}
+

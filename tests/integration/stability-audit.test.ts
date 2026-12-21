@@ -308,13 +308,13 @@ describe('stability audit: malformed, ambiguous, type, and runtime errors', () =
   });
 
   it('catches malformed function declarations, missing with, invalid numbers, and tab carets', () => {
-    const fnMissingCalled = [
-      'Create a function greet',
-      'Define function greet',
-      'Create function greet',
-      'Define a function greet'
+    const fnMissingName = [
+      'Create a function',
+      'Define function',
+      'Create function',
+      'Define a function'
     ];
-    for (const line of fnMissingCalled) {
+    for (const line of fnMissingName) {
       expect(() => checkSource(createSourceFromText(line, 'bad.lex'))).toThrowError(
         LexoraSyntaxError
       );
@@ -322,10 +322,18 @@ describe('stability audit: malformed, ambiguous, type, and runtime errors', () =
         checkSource(createSourceFromText(line, 'bad.lex'));
       } catch (err) {
         const syn = err as LexoraSyntaxError;
-        expect(syn.code).toBe('LEX-SYN-005');
-        expect(syn.message).toContain("Missing 'called <name>'");
+        expect(syn.code).toBe('LEX-SYN-007');
+        expect(syn.message).toContain('Expected a function name');
       }
     }
+
+    // Valid V0.2 declarations omitting `called` parse cleanly
+    expect(() =>
+      checkSource(createSourceFromText('Create a function greet\nSay "hi"\nEnd', 'ok.lex'))
+    ).not.toThrow();
+    expect(() =>
+      checkSource(createSourceFromText('Define function ping\nSay "pong"\nEnd function', 'ok.lex'))
+    ).not.toThrow();
 
     try {
       checkSource(createSourceFromText('Create a function called greet that uses name', 'bad.lex'));

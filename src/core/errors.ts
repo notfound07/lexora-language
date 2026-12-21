@@ -7,6 +7,7 @@ export type ErrorCode =
   | 'LEX-IO-002'
   | 'LEX-IO-003'
   | 'LEX-IO-004'
+  | 'LEX-IO-005'
   | 'LEX-SYN-001'
   | 'LEX-SYN-002'
   | 'LEX-SYN-003'
@@ -26,6 +27,9 @@ export type ErrorCode =
   | 'LEX-SEM-006'
   | 'LEX-SEM-007'
   | 'LEX-SEM-008'
+  | 'LEX-SEM-009'
+  | 'LEX-SEM-010'
+  | 'LEX-SEM-011'
   | 'LEX-RUN-001'
   | 'LEX-RUN-002'
   | 'LEX-RUN-003'
@@ -33,7 +37,8 @@ export type ErrorCode =
   | 'LEX-RUN-005'
   | 'LEX-RUN-006'
   | 'LEX-RUN-007'
-  | 'LEX-RUN-008';
+  | 'LEX-RUN-008'
+  | 'LEX-RUN-009';
 
 export interface LexoraErrorOptions {
   readonly category: ErrorCategory;
@@ -48,6 +53,7 @@ export interface LexoraErrorOptions {
  * Base error class for all Lexora diagnostics.
  */
 export class LexoraError extends Error {
+  public readonly frames: { name:string; span:SourceSpan }[]=[];
   public readonly category: ErrorCategory;
   public readonly code: ErrorCode;
   public readonly span: SourceSpan | undefined;
@@ -93,6 +99,7 @@ export class LexoraError extends Error {
       lines.push(`Suggestion: ${this.suggestion}`);
     }
 
+    for(const {name,span} of this.frames) lines.push('  at '+name+' ('+span.filePath+':'+span.start.line+':'+span.start.column+')');
     return lines.join('\n');
   }
 }
@@ -102,9 +109,10 @@ export class LexoraIOError extends LexoraError {
     code: Extract<ErrorCode, `LEX-IO-${string}`>,
     message: string,
     suggestion?: string,
-    span?: SourceSpan
+    span?: SourceSpan,
+    sourceLine?: string
   ) {
-    super({ category: 'IOError', code, message, suggestion, span });
+    super({ category: 'IOError', code, message, suggestion, span, sourceLine });
   }
 }
 
@@ -142,4 +150,64 @@ export class LexoraRuntimeError extends LexoraError {
   ) {
     super({ category: 'RuntimeError', code, message, span, suggestion, sourceLine });
   }
+}
+
+/**
+ * Returns an equivalent error instance with `sourceLine` populated from the matching
+ * loaded file when missing (for example, cross-module semantic or runtime errors).
+ */
+export function attachErrorSourceLine(
+  err: LexoraError,
+  lookupLine: (filePath: string, lineNumber: number) => string | undefined
+): LexoraError {
+  if (err.sourceLine !== undefined || !err.span) {
+    return err;
+  }
+  const sourceLine = lookupLine(err.span.filePath, err.span.start.line);
+  if (sourceLine === undefined) {
+    return err;
+  }
+
+  let cloned: LexoraError;
+  if (err instanceof LexoraIOError) {
+    cloned = new LexoraIOError(
+      err.code as Extract<ErrorCode, `LEX-IO-${string}`>,
+      err.message,
+      err.suggestion,
+      err.span,
+      sourceLine
+    );
+  } else if (err instanceof LexoraSyntaxError) {
+    cloned = new LexoraSyntaxError(
+      err.code as Extract<ErrorCode, `LEX-SYN-${string}`>,
+      err.message,
+      err.span,
+      err.suggestion,
+      sourceLine
+    );
+  } else if (err instanceof LexoraSemanticError) {
+    cloned = new LexoraSemanticError(
+      err.code as Extract<ErrorCode, `LEX-SEM-${string}`>,
+      err.message,
+      err.span,
+      err.suggestion,
+      sourceLine
+    );
+  } else if (err instanceof LexoraRuntimeError) {
+    cloned = new LexoraRuntimeError(
+      err.code as Extract<ErrorCode, `LEX-RUN-${string}`>,
+      err.message,
+      err.span,
+      err.suggestion,
+      sourceLine
+    );
+  } else {
+    return err;
+  }
+
+  if (err.stack !== undefined) {
+    cloned.stack = err.stack;
+  }
+  cloned.frames.push(...err.frames);
+  return cloned;
 }

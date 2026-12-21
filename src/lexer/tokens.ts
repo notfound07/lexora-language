@@ -2,6 +2,7 @@ import type { SourceSpan } from '../core/types.js';
 
 export type TokenKind =
   | 'WORD'
+  | 'POSSESSIVE_S'
   | 'INTEGER'
   | 'DECIMAL'
   | 'STRING'
@@ -26,7 +27,20 @@ export type TokenKind =
   | 'COMMA'
   | 'DOT'
   | 'COLON'
+  | 'TERMINATOR'
   | 'SEMICOLON';
+
+export type StringInterpolationRawPart =
+  | {
+      readonly kind: 'text';
+      readonly value: string;
+      readonly span: SourceSpan;
+    }
+  | {
+      readonly kind: 'expr';
+      readonly tokens: readonly Token[];
+      readonly span: SourceSpan;
+    };
 
 export interface Token {
   readonly kind: TokenKind;
@@ -35,6 +49,7 @@ export interface Token {
   readonly span: SourceSpan;
   readonly stringValue?: string;
   readonly numericValue?: number;
+  readonly interpolationParts?: readonly StringInterpolationRawPart[];
 }
 
 export interface LexedLine {

@@ -3,6 +3,10 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
+  bindCallArguments,
+  validateFunctionParameters
+} from '../../src/core/argument-binder.js';
+import {
   LexoraError,
   LexoraIOError,
   LexoraRuntimeError,
@@ -99,5 +103,98 @@ describe('core/errors', () => {
     const run = new LexoraRuntimeError('LEX-RUN-001', 'Division by zero', merged);
     expect(sem.category).toBe('SemanticError');
     expect(run.category).toBe('RuntimeError');
+  });
+});
+
+describe('core/argument-binder', () => {
+  const span = createSpan('test.lex', createLocation(1, 1, 0), createLocation(1, 10, 9));
+
+  it('validates parameter uniqueness and required-before-optional ordering', () => {
+    expect(() =>
+      validateFunctionParameters('greet', [
+        { name: 'name', hasDefault: false, span },
+        { name: 'greeting', hasDefault: true, span }
+      ])
+    ).not.toThrow();
+
+    try {
+      validateFunctionParameters('bad_dup', [
+        { name: 'a', hasDefault: false, span },
+        { name: 'a', hasDefault: true, span }
+      ]);
+      expect.fail('Expected duplicate param error');
+    } catch (err) {
+      expect((err as LexoraSemanticError).code).toBe('LEX-SEM-006');
+    }
+
+    try {
+      validateFunctionParameters('bad_order', [
+        { name: 'a', hasDefault: true, span },
+        { name: 'b', hasDefault: false, span }
+      ]);
+      expect.fail('Expected parameter order error');
+    } catch (err) {
+      const sem = err as LexoraSemanticError;
+      expect(sem.code).toBe('LEX-SEM-010');
+      expect(sem.message).toContain("Required parameter 'b' cannot appear after optional parameter 'a'");
+    }
+  });
+
+  it('binds positional, named, mixed, and default slots and reports binding errors deterministically', () => {
+    const params = [
+      { name: 'name', hasDefault: false, span },
+      { name: 'greeting', hasDefault: true, span },
+      { name: 'punctuation', hasDefault: true, span }
+    ];
+
+    const bound = bindCallArguments(
+      'greet',
+      params,
+      [
+        { span },
+        { name: 'punctuation', nameSpan: span, span }
+      ],
+      span
+    );
+    expect(bound.map((s) => `${s.param.name}:${s.source}`)).toEqual([
+      'name:argument',
+      'greeting:default',
+      'punctuation:argument'
+    ]);
+
+    expect(() =>
+      bindCallArguments(
+        'greet',
+        params,
+        [
+          { name: 'greeting', span },
+          { span }
+        ],
+        span
+      )
+    ).toThrowError(/Positional argument cannot appear after named argument/);
+
+    expect(() =>
+      bindCallArguments('greet', params, [{ name: 'missing', span }], span)
+    ).toThrowError(/has no parameter named 'missing'/);
+
+    expect(() =>
+      bindCallArguments(
+        'greet',
+        params,
+        [{ span }, { name: 'name', span }],
+        span
+      )
+    ).toThrowError(/received multiple arguments/);
+
+    expect(() =>
+      bindCallArguments(
+        'greet',
+        params,
+        [{ name: 'greeting', span }],
+        span,
+        { mode: 'runtime' }
+      )
+    ).toThrowError(LexoraRuntimeError);
   });
 });

@@ -1,3 +1,6 @@
+import { startStudio } from '../host/studio.js';
+import { packages,packageCommands } from '../packages/manager.js';
+import { createHost,loadPolicy } from '../host/index.js';
 import {
   LexoraError,
   LexoraIOError,
@@ -35,10 +38,18 @@ export function getHelpText(): string {
     'Usage:',
     '  lexora run <file.lex> [options]    Run a Lexora program',
     '  lexora check <file.lex>            Check syntax, scopes, and types without executing',
+    '  lexora studio <project-folder> [--permissions=file.json] [--registry=folder]',
+    '  lexora serve <app.lex> --permissions=file.json [--port=8080]',
     '  lexora version                     Display the Lexora version',
     '  lexora help                        Display this help message',
     '',
+    '  lexora init | install | uninstall | update | list | search | publish',
+    '  Package options: [name@version] [--registry=folder-or-url] [--offline]',
     'Options for "run":',
+    '  --trace --profile           Print executed locations and summary counters to stderr',
+    '  --max-steps=N --max-output=N --timeout-ms=N',
+    '  --permissions=policy.json   Explicitly grant host permissions from a trusted file',
+    '  -- arg ...                  Supply program arguments',
     '  --max-loops=<number>               Maximum total loop iterations (default: 10000)',
     '  --max-recursion=<number>           Maximum function recursion depth (default: 100)',
     '',
@@ -169,8 +180,20 @@ export function runCli(
   }
 
   let loadedSource: SourceFile | undefined;
+  let host:ReturnType<typeof createHost>|undefined;
 
   try {
+    if(command==='studio'){startStudio(rest);return ExitCode.Success;}
+    if(packageCommands.includes(command)){
+      try{for(const line of packages(argv))streams.stdout(line);return ExitCode.Success;}
+      catch(error){throw new LexoraIOError('LEX-IO-004',error instanceof Error?error.message:'Package operation failed.');}
+    }
+    const sep=command==='run'?rest.indexOf('--'):-1;
+    const args=sep<0?[]:rest.splice(sep).slice(1);
+    const perm=rest.findIndex(s=>s.startsWith('--permissions='));
+    const policy=perm<0?undefined:rest.splice(perm,1)[0]!.slice('--permissions='.length);
+    const serving=command==='serve';
+    if (command==='run'||command==='check'||serving) host=createHost(loadPolicy(policy),args);
     if (command === 'check') {
       if (rest.length !== 1) {
         throw new LexoraIOError(
@@ -182,19 +205,53 @@ export function runCli(
         );
       }
       loadedSource = readSourceFileSync(rest[0]!);
-      checkSource(loadedSource);
+      checkSource(loadedSource,{registry:host!.registry});
       streams.stdout(`OK: '${rest[0]}' passed syntax and semantic checks.`);
       return ExitCode.Success;
     }
 
-    if (command === 'run') {
+    if (command === 'run'||serving) {
+      const portIndex=serving?rest.findIndex(s=>s.startsWith('--port=')):-1;
+      const port=portIndex===-1?8080:parseUnsignedIntFlag('--port',rest.splice(portIndex,1)[0]!.slice(7),0);
+      if(port>65535)throw new LexoraIOError('LEX-IO-004','Port must be at most 65535.');
+      const flag=(name:string)=>{
+        const index=rest.indexOf(name);
+        if(index<0)return false;
+        rest.splice(index,1);return true;
+      };
+      const limit=(name:string)=>{
+        const index=rest.findIndex(s=>s.startsWith(name+'='));
+        return index<0?undefined:parseUnsignedIntFlag(name,rest.splice(index,1)[0]!.slice(name.length+1),0);
+      };
+      const tracing=flag('--trace'),profiling=flag('--profile');
+      const maxSteps=limit('--max-steps'),maxOutput=limit('--max-output'),timeoutMs=limit('--timeout-ms');
       const parsed = parseRunArgs(rest);
       loadedSource = readSourceFileSync(parsed.filePath);
-      runSource(loadedSource, {
+      const started=performance.now();
+      const result=runSource(loadedSource, {
+        captureOutput:false, maxSteps,maxOutput,timeoutMs,
+        trace:tracing ? e=>streams.stderr(e.span.filePath+':'+e.span.start.line+':'+e.span.start.column+' '+e.kind+' depth='+e.depth) : undefined,
+        registry:host!.registry,
         maxLoopIterations: parsed.maxLoopIterations,
         maxRecursionDepth: parsed.maxRecursionDepth,
         output: streams.stdout
       });
+      if(profiling)streams.stderr(JSON.stringify({...result.profile,modules:result.moduleGraph.initializationOrder.length,ms:+(performance.now()-started).toFixed(3)}));
+      if(serving){
+        const owner=host!;
+        const server=owner.app.server(streams.stderr);
+        const shutdown=()=>server.close();
+        server.once('error',()=>{streams.stderr('Unable to start the local server.');process.exitCode=3;server.close();});
+        server.once('close',()=>{
+          process.off('SIGINT',shutdown);process.off('SIGTERM',shutdown);owner.close();
+        });
+        process.once('SIGINT',shutdown);process.once('SIGTERM',shutdown);
+        server.listen(port,'127.0.0.1',()=>{
+          const address=server.address();
+          if(address && typeof address!=='string')streams.stdout('Listening at http://127.0.0.1:'+address.port);
+        });
+        host=undefined;
+      }
       return ExitCode.Success;
     }
 
@@ -212,5 +269,5 @@ export function runCli(
     const message = err instanceof Error ? err.message : String(err);
     streams.stderr(`Unexpected internal error: ${message}`);
     return ExitCode.UsageOrIOError;
-  }
+  } finally { host?.close(); }
 }

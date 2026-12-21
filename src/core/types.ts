@@ -1,4 +1,4 @@
-export const LEXORA_VERSION = '0.1.0';
+export const LEXORA_VERSION = '0.9.0';
 export const LEXORA_TAGLINE = 'Programming should speak your language.';
 export const LEXORA_FILE_EXTENSION = '.lex';
 

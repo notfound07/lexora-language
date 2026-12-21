@@ -6,3 +6,10 @@ coverage/
 .env
 .env.*
 !.env.example
+/releases/
+/lexora-*.tgz
+/desktop/build/
+.lexora/
+lexora_modules/
+*.sqlite
+*.sqlite-journal

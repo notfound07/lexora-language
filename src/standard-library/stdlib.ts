@@ -1,3 +1,4 @@
+import { registerData } from './data.js';
 import { LexoraRuntimeError } from '../core/errors.js';
 import type { SourceSpan } from '../core/types.js';
 import { OperationRegistry } from '../runtime/registry.js';
@@ -81,7 +82,7 @@ function numberToRuntime(n: number, span: SourceSpan): RuntimeValue {
 }
 
 /**
- * Registers Lexora's safe, offline, deterministic V0.1 standard library operations.
+ * Registers Lexora's offline, deterministic standard library operations.
  */
 export function createStandardRegistry(): OperationRegistry {
   const registry = new OperationRegistry();
@@ -314,6 +315,9 @@ export function createStandardRegistry(): OperationRegistry {
       if (end < start) {
         return makeList([]);
       }
+      if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)) {
+        throw new LexoraRuntimeError('LEX-RUN-006','Range endpoints must be safe integers.',span);
+      }
       const len = end - start + 1;
       if (len > MAX_RANGE_LENGTH) {
         throw new LexoraRuntimeError(
@@ -355,5 +359,13 @@ export function createStandardRegistry(): OperationRegistry {
     execute: ([val], span) => castValue(val!, 'decimal', span)
   });
 
+  registry.register({name:'map items',params:['items','callback'],returnType:makeListType(),
+    description:'Apply a function to each list element.',
+    execute:([items,fn],span,invoke)=>{
+      if(!invoke || fn?.kind!=='function') throw new LexoraRuntimeError('LEX-RUN-002','Expected a callback function.',span);
+      return makeList(requireList(items!,'map items',span).map(item=>invoke(fn,[item])));
+    }
+  });
+  registerData(registry);
   return registry;
 }

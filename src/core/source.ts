@@ -68,42 +68,59 @@ export function readSourceFileSync(
     );
   }
 
-  let stats: fs.Stats;
+  let fd: number | undefined;
   try {
-    stats = fs.statSync(resolvedPath);
-  } catch (err: unknown) {
-    const nodeErr = err as NodeJS.ErrnoException;
-    if (nodeErr.code === 'ENOENT') {
+    const flags = fs.constants.O_RDONLY | (fs.constants.O_NONBLOCK ?? 0);
+    try {
+      fd = fs.openSync(resolvedPath, flags);
+    } catch (err: unknown) {
+      const nodeErr = err as NodeJS.ErrnoException;
+      if (nodeErr.code === 'EISDIR') {
+        throw new LexoraIOError(
+          'LEX-IO-002',
+          `Path '${inputPath}' is not a regular file.`,
+          `Provide a path to a '${LEXORA_FILE_EXTENSION}' source file.`
+        );
+      }
+      if (nodeErr.code === 'ENOENT') {
+        throw new LexoraIOError(
+          'LEX-IO-001',
+          `Source file not found: '${inputPath}'.`,
+          'Verify the file path and ensure the .lex file exists.'
+        );
+      }
       throw new LexoraIOError(
-        'LEX-IO-001',
-        `Source file not found: '${inputPath}'.`,
-        'Verify the file path and ensure the .lex file exists.'
+        'LEX-IO-002',
+        `Unable to access source file '${inputPath}': ${nodeErr.message}`,
+        'Check file permissions and try again.'
       );
     }
-    throw new LexoraIOError(
-      'LEX-IO-002',
-      `Unable to access source file '${inputPath}': ${nodeErr.message}`,
-      'Check file permissions and try again.'
-    );
-  }
 
-  if (!stats.isFile()) {
-    throw new LexoraIOError(
-      'LEX-IO-002',
-      `Path '${inputPath}' is not a regular file.`,
-      `Provide a path to a '${LEXORA_FILE_EXTENSION}' source file.`
-    );
-  }
+    const stats = fs.fstatSync(fd);
+    if (!stats.isFile()) {
+      throw new LexoraIOError(
+        'LEX-IO-002',
+        `Path '${inputPath}' is not a regular file.`,
+        `Provide a path to a '${LEXORA_FILE_EXTENSION}' source file.`
+      );
+    }
 
-  try {
-    const content = fs.readFileSync(resolvedPath, 'utf8');
+    if(stats.size>16*1024*1024)throw new LexoraIOError('LEX-IO-005','Source file exceeds 16 MiB.');
+    const content = fs.readFileSync(fd, 'utf8');
     return new SourceFile(inputPath, content);
   } catch (err: unknown) {
+    if (err instanceof LexoraIOError) {
+      throw err;
+    }
     const nodeErr = err as NodeJS.ErrnoException;
     throw new LexoraIOError(
       'LEX-IO-002',
       `Failed to read source file '${inputPath}': ${nodeErr.message}`,
       'Ensure the file is UTF-8 encoded and readable.'
     );
+  } finally {
+    if (fd !== undefined) {
+      fs.closeSync(fd);
+    }
   }
 }

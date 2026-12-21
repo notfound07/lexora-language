@@ -3,9 +3,11 @@ import type { BuiltinSignature } from '../semantic/analyzer.js';
 import type { LexoraType } from '../semantic/scopes.js';
 import type { RuntimeValue } from './values.js';
 
+export type Callback = (fn: RuntimeValue, values: readonly RuntimeValue[]) => RuntimeValue;
 export type OperationExecutor = (
   args: readonly RuntimeValue[],
-  span: SourceSpan
+  span: SourceSpan,
+  invoke?: Callback
 ) => RuntimeValue;
 
 export interface RegisteredOperation {

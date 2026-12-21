@@ -1,0 +1,100 @@
+name: Build Lexora preview
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        arch: [x64, arm64]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.24.0
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run desktop:windows
+      - name: Build private runtime, launcher and installer
+        shell: pwsh
+        run: |
+          if (!(Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+          ./desktop/windows/native.ps1 -Arch ${{ matrix.arch }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lexora-windows-${{ matrix.arch }}
+          path: |
+            releases/v0.9.0-preview/*.exe
+            releases/v0.9.0-preview/*-${{ matrix.arch }}.zip
+          if-no-files-found: error
+  linux:
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            cpu: x64
+            arch: amd64
+            hash: e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17
+          - runner: ubuntu-24.04-arm
+            cpu: arm64
+            arch: arm64
+            hash: 1d72b6c0f94bed300f455af7a57c373b1b899cf6768c51176b336a200db5de31
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.24.0
+      - run: npm ci && npm run typecheck && npm test
+      - name: Package and smoke test the native CLI
+        run: |
+          set -euo pipefail
+          name=node-v24.24.0-linux-${{ matrix.cpu }}
+          curl -fsS "https://nodejs.org/download/release/v24.24.0/$name.tar.xz" -o "$RUNNER_TEMP/node.tar.xz"
+          echo "${{ matrix.hash }}  $RUNNER_TEMP/node.tar.xz" | sha256sum -c -
+          tar -xJf "$RUNNER_TEMP/node.tar.xz" -C "$RUNNER_TEMP" "$name/bin/node" "$name/LICENSE"
+          export "LEXORA_LINUX_$(echo '${{ matrix.cpu }}' | tr '[:lower:]' '[:upper:]')=$RUNNER_TEMP/$name"
+          npm run desktop:linux
+          sudo dpkg -i releases/v0.9.0-preview/*_${{ matrix.arch }}.deb
+          /usr/bin/lexora version
+          /usr/bin/lexora run examples/callbacks.lex
+          sudo dpkg -r lexora
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lexora-linux-${{ matrix.cpu }}
+          path: releases/v0.9.0-preview/*_${{ matrix.arch }}.deb
+          if-no-files-found: error
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.24.0
+      - run: npm ci && npm run typecheck && npm test
+      - name: Build universal preview and verify package
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          for cpu in x64 arm64; do
+            name=node-v24.24.0-darwin-$cpu
+            curl -fsS "https://nodejs.org/download/release/v24.24.0/$name.tar.gz" -o "$cpu.tar.gz"
+          done
+          echo '584e8ea7a28ae61bd74d550c23883026b6febf7c0def35588a0ff62128875272  x64.tar.gz' | shasum -a 256 -c -
+          echo 'a729e07b7a04780eaf657544ab0a6d6c25a64a06f835cbc4caf50d9fe4126e14  arm64.tar.gz' | shasum -a 256 -c -
+          for cpu in x64 arm64; do tar -xzf "$cpu.tar.gz"; done
+          lipo -create node-v*/bin/node -output node-universal
+          export LEXORA_NODE_BINARY="$PWD/node-universal"
+          export LEXORA_NODE_LICENSE="$PWD/node-v24.24.0-darwin-arm64/LICENSE"
+          cd "$GITHUB_WORKSPACE"
+          npm run desktop:mac
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lexora-mac-universal
+          path: |
+            releases/v0.9.0-preview/*.pkg
+            releases/v0.9.0-preview/*.dmg
+          if-no-files-found: error
+

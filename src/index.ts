@@ -13,6 +13,19 @@ export {
   normalizeSourceText,
   readSourceFileSync
 } from './core/source.js';
+export {
+  FileSystemModuleResolver,
+  ModuleLoader,
+  isContainedWithinRoot
+} from './core/module-loader.js';
+export type {
+  LoadedModule,
+  ModuleGraph,
+  ModuleLoaderOptions,
+  ModuleResolver,
+  ResolvedImportEdge,
+  ResolvedModuleTarget
+} from './core/module-loader.js';
 export { checkSource, runSource, runText } from './core/pipeline.js';
 export type { CheckResult, PipelineOptions, RunResult } from './core/pipeline.js';
 export { Lexer } from './lexer/lexer.js';
@@ -22,6 +35,10 @@ export { Parser } from './parser/parser.js';
 export { SemanticAnalyzer } from './semantic/analyzer.js';
 export { OperationRegistry } from './runtime/registry.js';
 export { createStandardRegistry } from './standard-library/stdlib.js';
+export type { TraceEvent,ExecutionControls } from './interpreter/interpreter.js';
 export { Interpreter } from './interpreter/interpreter.js';
+export {sqlite,type DatabaseAdapter,type Connection} from './host/database.js';
+export { packages } from './packages/manager.js';
+export { createHost, loadPolicy, type HostPolicy } from './host/index.js';
 export { runCli, ExitCode } from './cli/cli.js';
 export type { CliStreams, ExitCodeValue } from './cli/cli.js';

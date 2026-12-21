@@ -3,8 +3,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ExitCode, runCli } from '../../src/cli/cli.js';
-import { LEXORA_VERSION } from '../../src/core/types.js';
+import { ExitCode, LEXORA_VERSION, runCli } from '../../src/index.js';
 
 function invokeCli(args: string[]) {
   const out: string[] = [];
@@ -17,11 +16,23 @@ function invokeCli(args: string[]) {
 }
 
 describe('cli/runCli', () => {
-  it('supports version and help commands', () => {
-    const ver = invokeCli(['version']);
-    expect(ver.code).toBe(ExitCode.Success);
-    expect(ver.out[0]).toBe(`lexora ${LEXORA_VERSION}`);
+  it('keeps the package, lockfile, CLI and public version in sync', () => {
+    const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+    const lock = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'));
+    expect(LEXORA_VERSION).toBe(pkg.version);
+    expect(lock.version).toBe(pkg.version);
+    expect(lock.packages[''].version).toBe(pkg.version);
+    for (const flag of ['version', '--version', '-v']) {
+      expect(invokeCli([flag])).toEqual({
+        code: ExitCode.Success,
+        out: [`lexora ${pkg.version}`],
+        err: []
+      });
+    }
+    expect(invokeCli(['help']).out[0]).toContain(`Lexora v${pkg.version}`);
+  });
 
+  it('shows run and check commands in help', () => {
     const help = invokeCli(['help']);
     expect(help.code).toBe(ExitCode.Success);
     expect(help.out.join('\n')).toContain('lexora run <file.lex>');
@@ -70,7 +81,7 @@ describe('cli/runCli', () => {
 
       // Semantic error -> CompileError (2)
       const semFile = path.join(tmpDir, 'sem.lex');
-      fs.writeFileSync(semFile, 'Say unknown var', 'utf8');
+      fs.writeFileSync(semFile, 'Say (unknown var)', 'utf8');
       const sem = invokeCli(['run', semFile]);
       expect(sem.code).toBe(ExitCode.CompileError);
       expect(sem.err.join('\n')).toContain('LEX-SEM-001');

@@ -19,6 +19,8 @@ export function countStatements(program: Program): number {
           break;
         case 'RepeatStatement':
         case 'ForEachStatement':
+        case 'WhileStatement':
+        case 'UntilStatement':
         case 'FunctionDeclaration':
           visitList(stmt.body);
           break;
@@ -37,9 +39,18 @@ export function countStatements(program: Program): number {
 export function walkExpression(expr: Expression, visitor: (node: Expression) => void): void {
   visitor(expr);
   switch (expr.kind) {
+    case 'Lambda': walkExpression(expr.result, visitor); break;
+    case 'UnquotedValueExpr':
+      walkExpression(expr.resolved ?? expr.expression, visitor);
+      break;
     case 'ListLiteral':
       for (const el of expr.elements) {
         walkExpression(el, visitor);
+      }
+      break;
+    case 'DictionaryLiteral':
+      for (const entry of expr.entries) {
+        walkExpression(entry.value, visitor);
       }
       break;
     case 'UnaryExpr':
@@ -59,11 +70,19 @@ export function walkExpression(expr: Expression, visitor: (node: Expression) => 
       }
       break;
     case 'LengthExpr':
+    case 'KeysExpr':
       walkExpression(expr.target, visitor);
       break;
     case 'CallExpr':
       for (const arg of expr.args) {
-        walkExpression(arg, visitor);
+        walkExpression(arg.value, visitor);
+      }
+      break;
+    case 'InterpolatedStringExpr':
+      for (const part of expr.parts) {
+        if (part.kind === 'expr') {
+          walkExpression(part.expression, visitor);
+        }
       }
       break;
     default:
